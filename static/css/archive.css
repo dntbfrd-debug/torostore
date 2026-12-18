@@ -1,0 +1,122 @@
+/* TORO STORE — Архив (проданные товары). Брейкпоинты: <=768 мобилка, 769-1024 планшет. */
+
+@font-face{font-family:'GI Stencil-Condensed Italic';src:url('/static/gi_stencil_condensed_italic_v2.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+
+:root {
+    --bg: #1a1c19;
+    --bg-dark: #141614;
+    --accent: #a8452f;
+    --gold: #cfc7b4;
+    --text: #F2E3D5;
+    --text-dim: rgba(237,232,220,0.55);
+    --text-muted: rgba(237,232,220,0.35);
+    --surface: rgba(255,255,255,0.04);
+    --radius: 6px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-heading: 'GI Stencil-Condensed Italic', Impact, 'Arial Black', sans-serif;
+    --tg-safe-top: env(safe-area-inset-top, 0px);
+    --tg-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);color:var(--text);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;background:linear-gradient(217deg,var(--bg-dark) 0%,#1a4a3a 20%,#1a2a2a 40%,#232325 60%,#1a3a35 80%,var(--bg-dark) 100%);background-size:400% 400%;animation:meshMove 18s ease infinite}
+@keyframes meshMove{0%{background-position:0% 50%}50%{background-position:80% 100%}100%{background-position:0% 50%}}
+
+.navbar{position:sticky;top:calc(12px + var(--tg-safe-top));z-index:200;margin:12px 20px 0;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:72px;border-radius:14px;background:rgba(24,26,23,0.72);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(207,199,180,0.1);box-shadow:0 8px 32px rgba(0,0,0,0.3)}
+.nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.nav-logo-text{font-size:20px;letter-spacing:3px;color:var(--gold);font-family:var(--font-heading)!important}
+.nav-logo-text span{color:var(--text);font-weight:400;font-size:12px;letter-spacing:4px;display:block;line-height:1;margin-top:2px}
+
+.section{padding:60px 32px 80px;position:relative}
+.section-header{text-align:center;margin-bottom:48px}
+.section-header h2{font-size:13px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--text-dim)}
+.section-header .line{width:60px;height:2px;background:var(--gold);margin:16px auto 0}
+.section-count{font-size:12px;color:var(--text-muted);letter-spacing:2px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px;max-width:1400px;margin:0 auto}
+
+.card{position:relative;display:block;background:rgba(30,32,29,0.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(207,199,180,0.06);border-radius:16px;overflow:hidden;opacity:0.7;transition:opacity .25s,border-color .25s}
+.card:hover{opacity:1;border-color:rgba(207,199,180,0.15)}
+.card-img-wrap{position:relative;margin:14px 14px 0;border-radius:12px;overflow:hidden;aspect-ratio:4/5;background:var(--bg-dark)}
+.card-img{width:100%;height:100%;object-fit:contain;display:block;background:var(--bg-dark)}
+.card-price-tag{position:absolute;bottom:20px;left:14px;padding:6px 14px;background:rgba(18,20,18,0.85);backdrop-filter:blur(8px);border:1px solid rgba(207,199,180,0.1);border-radius:8px;font-size:16px;font-weight:700;color:var(--gold);display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}
+.card-price-tag .old-price,.old-price{text-decoration:line-through;font-size:12px;color:var(--text-dim);font-weight:400;letter-spacing:0}
+.discount-sticker{position:absolute;top:12px;right:48px;padding:4px 9px;background:#b91c1c;color:#fff;border-radius:6px;font-size:13px;font-weight:700;letter-spacing:.5px;z-index:5;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%);line-height:1.3;text-align:center}
+.discount-sticker .discount-timer{display:block;font-size:10px;font-weight:400;opacity:.85;margin-top:-1px}
+.card-body{padding:16px 18px 18px;position:relative}
+.card-body::before{content:'';position:absolute;top:0;left:18px;right:18px;height:1px;background:linear-gradient(90deg,transparent,rgba(207,199,180,0.08),transparent)}
+.card-title{font-size:15px;color:var(--text);margin-bottom:6px;font-family:var(--font-heading)!important}
+.card-meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.meta-tag{padding:3px 10px;border-radius:var(--radius);font-size:11px;letter-spacing:1px;text-transform:uppercase;background:var(--surface);color:var(--text-dim);border:1px solid rgba(255,255,255,0.04)}
+.meta-tag.art{color:var(--gold);border-color:rgba(207,199,180,0.1)}
+.no-img{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;background:var(--bg-dark);color:var(--text-muted);font-size:11px;letter-spacing:2px}
+.sold-badge{position:absolute;top:12px;right:12px;padding:4px 12px;background:var(--accent);color:#fff;border-radius:6px;font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;z-index:5}
+.back-link{color:var(--gold);text-decoration:none;font-size:14px;padding:8px 0;display:inline-block}
+.back-link:hover{color:var(--text)}
+.admin-bar{display:none;justify-content:space-between;align-items:center;margin:12px 20px 0;padding:12px 24px;border-radius:14px;background:linear-gradient(145deg,rgba(30,32,29,0.7),rgba(21,23,20,0.8));border:1px solid rgba(207,199,180,0.08);box-shadow:0 4px 24px rgba(0,0,0,0.25);flex-wrap:wrap;gap:8px}
+.admin-bar.show{display:flex}
+.admin-bar span{color:var(--text-dim);font-size:12px;letter-spacing:2px;font-weight:600;text-transform:uppercase}
+.admin-btn{padding:8px 18px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);cursor:pointer;font-size:11px;font-weight:600;letter-spacing:1.5px;text-decoration:none;transition:all .2s;text-transform:uppercase;background:rgba(255,255,255,0.04);color:var(--text-dim);min-height:36px}
+.admin-btn:hover{background:rgba(255,255,255,0.08);color:var(--text);border-color:rgba(255,255,255,0.15)}
+.admin-btn-add{background:rgba(207,199,180,0.08);color:var(--gold);border-color:rgba(207,199,180,0.15)}
+.admin-btn-add:hover{background:rgba(207,199,180,0.15);color:var(--gold)}
+
+/* ===== EDIT MODAL ===== */
+.modal-overlay{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.modal-overlay.show{opacity:1;visibility:visible}
+.modal-glass{position:relative;width:100%;max-width:480px;max-height:95vh;overflow-y:auto;background:rgba(18,20,18,0.98);border:1px solid rgba(207,199,180,0.1);box-shadow:0 20px 60px rgba(0,0,0,0.5);border-radius:16px}
+.modal-close-archive{position:absolute;top:8px;right:8px;z-index:10;width:36px;height:36px;background:rgba(10,10,8,0.75);border:1px solid rgba(237,232,220,0.12);color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:6px}
+.modal-close-archive:hover{color:var(--accent)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form-grid .full{grid-column:1/-1}
+.form-grid label{font-size:11px;color:var(--text-muted);display:block;margin-bottom:3px}
+.form-grid input,.form-grid select,.form-grid textarea{width:100%;padding:10px 12px;border:1px solid rgba(255,255,255,0.08);border-radius:6px;background:rgba(255,255,255,0.04);color:var(--text);font-size:14px;outline:none}
+.form-grid select{cursor:pointer}
+.modal-actions{display:flex;gap:8px;margin-top:14px}
+.btn-save{padding:10px 20px;background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:12px;letter-spacing:1px;text-transform:uppercase;min-height:40px}
+.btn-cancel{padding:10px 16px;background:transparent;color:var(--text-dim);border:1px solid rgba(255,255,255,0.1);border-radius:6px;cursor:pointer;font-size:11px;letter-spacing:1px;text-transform:uppercase;min-height:40px}
+
+@media(max-width:768px){
+    .grid{grid-template-columns:1fr;gap:12px}
+    .section{padding:30px 16px calc(60px + var(--tg-safe-bottom))}
+    .navbar{padding:0 12px;height:60px;margin:calc(8px + var(--tg-safe-top)) 12px 0}
+    .nav-logo img{height:44px;width:auto}
+    .nav-logo-text{font-size:16px;letter-spacing:2px}
+    .back-link{font-size:13px}
+    .modal-overlay{align-items:flex-end;padding:0}
+    .modal-glass{border-radius:16px 16px 0 0!important;max-height:92vh!important;padding-bottom:var(--tg-safe-bottom)}
+    .form-grid{grid-template-columns:1fr}
+    .form-grid .full{grid-column:auto}
+}
+@media(min-width:769px) and (max-width:1024px){
+    .grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+    .section{padding:40px 20px 60px}
+}
+
+@media (pointer: coarse){
+    .navbar,.card,.card-price-tag{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+
+/* ===== 16.11.2026: «дыхание» фона — тёмный верх плавно светлеет и возвращается ===== */
+.bg-breath{position:fixed;left:-16%;right:-16%;top:0;height:86vh;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(86% 70% at 48% -6%,rgba(116,122,101,.52) 0%,rgba(88,94,78,.38) 38%,rgba(34,37,31,0) 74%),
+    linear-gradient(180deg,rgba(84,89,73,.52) 0%,rgba(56,60,50,.28) 46%,rgba(24,26,21,0) 92%);
+  opacity:.14;animation:bgBreath 11s ease-in-out infinite;
+  transform:translate3d(0,0,0);will-change:opacity,transform}
+@keyframes bgBreath{
+  0%{opacity:.12;transform:translate3d(-4%,0,0)}
+  50%{opacity:1;transform:translate3d(4%,0,0)}
+  100%{opacity:.12;transform:translate3d(-4%,0,0)}
+}
+.bg-breath::after{content:'';position:absolute;top:-6%;height:64%;left:0;width:46%;pointer-events:none;
+  background:radial-gradient(50% 55% at 50% 40%,rgba(214,206,186,.22) 0%,rgba(207,199,180,.08) 46%,rgba(207,199,180,0) 74%);
+  transform:translate3d(-60%,0,0);animation:bgSweep 11s ease-in-out infinite;will-change:transform}
+@keyframes bgSweep{
+  0%,16%{transform:translate3d(-60%,0,0)}
+  60%{transform:translate3d(150%,0,0)}
+  100%{transform:translate3d(150%,0,0)}
+}
+@media (prefers-reduced-motion:reduce){
+  .bg-breath{animation:none;opacity:.6}
+}

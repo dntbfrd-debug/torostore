@@ -1,0 +1,39 @@
+# === Секреты и авторизация ===
+.env
+.env.bak
+.env.*
+!.env.template
+*.session
+*.session-*
+*.bak*
+torostore_user.session
+
+# === База данных (данные клиентов) ===
+*.db
+*.db-wal
+*.db-shm
+
+# === Python ===
+venv/
+__pycache__/
+*.pyc
+
+# === Бэкапы и логи ===
+backups/
+graphify-out/
+ig_cache/
+xray/
+_src/
+state/
+static/dumps/
+tools/
+_backup_merki/
+dead_templates_backup/
+*.log
+
+# === Загружаемый контент (фото товаров) ===
+static/stone_imgs/
+static/stone_status/
+
+# === OS ===
+.DS_Store

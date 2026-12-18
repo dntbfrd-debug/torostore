@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>TORO STORE — Админ</title>
+<style>
+:root{--bg:#141614;--gold:#cfc7b4;--text:#F2E3D5;--text-dim:rgba(237,232,220,.6);--tg-safe-top:env(safe-area-inset-top,0px);--tg-safe-bottom:env(safe-area-inset-bottom,0px)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:calc(20px + var(--tg-safe-top)) 20px calc(20px + var(--tg-safe-bottom));-webkit-font-smoothing:antialiased;text-align:center}
+.panel h1{font-size:24px;letter-spacing:3px;color:var(--gold);margin-bottom:18px;font-weight:800}
+.panel a{color:var(--gold);text-decoration:none;font-size:15px;display:inline-block;padding:6px 2px}
+.panel a.danger{color:#e74c3c}
+.panel a:hover{text-decoration:underline;text-underline-offset:4px}
+.panel .sep{color:var(--text-dim);margin:0 8px}
+</style>
+</head>
+<body>
+<div class="panel">
+    <h1>Панель администратора</h1>
+    <p><a href="/stone/">← На сайт</a><span class="sep">|</span><a href="/stone/admin/logout" class="danger">Выйти</a></p>
+</div>
+</body>
+</html>

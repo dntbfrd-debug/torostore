@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>TORO STORE — Вход</title>
+<style>
+:root{--bg:#141614;--accent:#a8452f;--gold:#cfc7b4;--text:#F2E3D5;--text-dim:rgba(237,232,220,.6);--tg-safe-top:env(safe-area-inset-top,0px);--tg-safe-bottom:env(safe-area-inset-bottom,0px)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:calc(20px + var(--tg-safe-top)) 16px calc(20px + var(--tg-safe-bottom));-webkit-font-smoothing:antialiased}
+.login-box{width:100%;max-width:360px;background:rgba(18,20,18,.95);padding:34px 28px;border-radius:14px;border:1px solid rgba(207,199,180,.12);box-shadow:0 24px 64px rgba(0,0,0,.4)}
+.login-box h1{font-size:22px;letter-spacing:4px;color:var(--gold);margin-bottom:4px;text-align:center;font-weight:800}
+.login-box .sub{font-size:11px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;text-align:center;margin-bottom:26px}
+.login-box label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:6px;letter-spacing:1px}
+.login-box input{width:100%;padding:13px 14px;border:1px solid rgba(255,255,255,.1);border-radius:9px;background:rgba(255,255,255,.04);color:var(--text);font-size:15px;outline:none;margin-bottom:16px;transition:border-color .2s}
+.login-box input:focus{border-color:rgba(207,199,180,.5)}
+.login-box button{width:100%;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:9px;cursor:pointer;font-size:14px;font-weight:600;letter-spacing:1px;min-height:48px;transition:background .2s}
+.login-box button:hover{background:#D44536}
+.login-box .err{color:#e74c3c;font-size:13px;margin-bottom:14px;text-align:center}
+</style>
+</head>
+<body>
+<form method="POST" class="login-box">
+    <h1>TORO STORE</h1>
+    <div class="sub">Вход для админа</div>
+    {% if error %}<p class="err">{{ error }}</p>{% endif %}
+    <label for="password">Пароль</label>
+    <input id="password" name="password" type="password" placeholder="••••••" autocomplete="off" autofocus>
+    <button type="submit">Войти</button>
+</form>
+</body>
+</html>

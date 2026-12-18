@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101210">
+<title>TORO STORE | Политика конфиденциальности</title>
+<link rel="icon" type="image/png" href="/stone-favicon">
+<style>
+@font-face{font-family:'TT Rounds Neue';src:url('/font-ttrounds') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'Unbounded';src:url('/font-unbounded-400') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Onest';src:url('/font-onest-500') format('truetype');font-weight:500;font-display:swap}
+@font-face{font-family:'Onest';src:url('/font-onest-700') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url('/font-jetbrains-500') format('truetype');font-weight:500;font-display:swap}
+
+:root{
+  --bg:#101210;
+  --bg2:#141614;
+  --surface:#1a1c19;
+  --ink:#ede8dc;
+  --dim:rgba(237,232,220,.76);
+  --muted:rgba(237,232,220,.5);
+  --gold:#cfc7b4;
+  --gold-text:#e3ddcb;
+  --sand:#bfb7a4;
+  --accent:#a8452f;
+  --line:rgba(207,199,180,.16);
+  --line-strong:rgba(207,199,180,.34);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:'Onest',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.65;
+  min-height:100vh;
+  padding:0 0 54px;
+  position:relative;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:-18% -10% auto -10%;height:70vh;pointer-events:none;z-index:0;
+  background:radial-gradient(56% 60% at 50% 0%,rgba(207,199,180,.17),rgba(207,199,180,.04) 46%,rgba(16,18,16,0) 72%);
+}
+body::after{
+  content:'';position:fixed;right:-12%;bottom:-18%;width:65vw;height:60vh;pointer-events:none;z-index:0;
+  background:radial-gradient(circle,rgba(168,69,47,.2),rgba(168,69,47,0) 68%);
+}
+.wrap{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:0 18px}
+a{color:var(--gold-text);text-decoration:none}
+a:hover{color:#fff}
+
+.topbar{display:flex;align-items:center;gap:12px;padding:18px 0 16px;border-bottom:1px solid var(--line);margin-bottom:38px}
+.topbar img{width:46px;height:46px;display:block}
+.brand{font-family:'TT Rounds Neue',sans-serif;font-weight:700;font-size:24px;line-height:1;letter-spacing:2px;color:var(--gold-text)}
+.brand-sub{margin-top:5px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:var(--sand)}
+.top-back{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--sand);border:1px solid var(--line);border-bottom-color:var(--line-strong);padding:9px 12px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.top-back:hover{border-color:var(--gold);color:var(--gold-text)}
+
+.hero{text-align:center;margin-bottom:32px}
+.kicker{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
+h1{margin-top:12px;font-family:'Unbounded',sans-serif;font-weight:400;font-size:clamp(25px,5vw,34px);line-height:1.25;letter-spacing:-.01em;color:var(--ink)}
+.meta{margin-top:12px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--sand)}
+.lead{margin:18px auto 0;max-width:700px;font-size:15px;color:var(--dim)}
+
+.acc{display:flex;flex-direction:column;gap:10px}
+.acc-item{
+  background:linear-gradient(180deg,#1b1e1b,#151715);
+  border:1px solid var(--line);
+  border-bottom-color:var(--line-strong);
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);
+  transition:border-color .2s ease;
+}
+.acc-item.open{border-color:rgba(207,199,180,.32)}
+.acc-head{
+  width:100%;display:flex;align-items:center;gap:14px;text-align:left;
+  background:none;border:none;cursor:pointer;padding:18px 20px;color:inherit;
+  font-family:inherit;
+}
+.acc-head:hover h2{color:#fff}
+.acc-head h2{
+  font-family:'Onest',sans-serif;font-weight:700;font-size:14px;line-height:1.4;
+  letter-spacing:1.1px;text-transform:uppercase;color:var(--gold-text);transition:color .2s;
+}
+.acc-icon{position:relative;width:18px;height:18px;margin-left:auto;flex:0 0 18px}
+.acc-icon::before,.acc-icon::after{content:'';position:absolute;background:var(--gold);transition:transform .3s ease,background .2s}
+.acc-icon::before{top:8px;left:0;width:18px;height:2px}
+.acc-icon::after{left:8px;top:0;width:2px;height:18px}
+.acc-item.open .acc-icon::after{transform:rotate(90deg)}
+.acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s ease}
+.acc-item.open .acc-body{grid-template-rows:1fr}
+.acc-body-inner{overflow:hidden;padding:0 20px 4px}
+.acc-item.open .acc-body-inner{padding-bottom:18px}
+.acc-body-inner p,.acc-body-inner li{font-size:15px;line-height:1.65;color:var(--dim);margin-bottom:11px}
+.acc-body-inner p:last-child,.acc-body-inner ul:last-child{margin-bottom:0}
+.acc-body-inner ul{padding-left:20px;margin-bottom:12px}
+.acc-body-inner li::marker{color:var(--accent)}
+.acc-body-inner strong{color:var(--ink);font-weight:700}
+.acc-body-inner a{color:var(--gold-text);text-decoration:underline;text-underline-offset:3px}
+
+.bottom{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:34px}
+.back{
+  display:inline-flex;align-items:center;gap:8px;padding:15px 26px;
+  background:var(--accent);border:1px solid rgba(255,100,80,.5);color:#fff;
+  font-family:'JetBrains Mono',monospace;font-weight:500;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);
+}
+.back:hover{background:#b95038;color:#fff}
+.foot{text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.foot a{color:var(--sand);text-decoration:underline;text-underline-offset:3px}
+.foot a:hover{color:var(--gold-text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <img src="/static/img/toro-logo.png" alt="TORO STORE" width="46" height="46">
+    <div>
+      <div class="brand">TORO STORE</div>
+      <div class="brand-sub">документы магазина</div>
+    </div>
+    <a class="top-back" href="/stone/">← В магазин</a>
+  </header>
+
+  <div class="hero">
+    <div class="kicker">TORO STORE · Документы</div>
+    <h1>Политика конфиденциальности</h1>
+    <div class="meta">Обновлено: 17 декабря 2026</div>
+    <p class="lead">Политика объясняет, какие данные собирает TORO STORE на сайте torostore.ru, в мини-приложении Telegram, в чатах и боте, зачем и сколько их храним. Обработка ведётся по Федеральному закону № 152-ФЗ «О персональных данных».</p>
+  </div>
+
+  <div class="acc">
+
+    <div class="acc-item open">
+      <button class="acc-head" type="button" aria-expanded="true">
+        <h2>1. Оператор</h2>
+        <span class="acc-icon"></span>
+      </button>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p><strong>Оператор персональных данных: TORO STORE</strong> (владелец магазина, физическое лицо). Сайт: torostore.ru. По вопросам данных пишите в Telegram <a href="https://t.me/denayme">@denayme</a> или в бот <a href="https://t.me/torostore_bot">@torostore_bot</a>.</p>
+      </div></div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-head" type="button" aria-expanded="false">
+        <h2>2. Какие данные собираем и зачем</h2>
+        <span class="acc-icon"></span>
+      </button>
+      <div class="acc-body"><div class="acc-body-inner">
+        <ul>
+          <li><strong>Технические данные:</strong> IP-адрес, дата и время визита, страница, источник перехода, устройство, браузер и ОС. Нужны для статистики, безопасности сайта и защиты от мошенничества.</li>
+          <li><strong>Заявка из корзины:</strong> контакт для связи (Telegram или ссылка/ник в соцсети: VK, Instagram, WhatsApp и др.), состав корзины, сумма; доставка, оплата и комментарий, если вы их указали. В мини-приложении поле контакта подставляется из Telegram (username или имя) после галочки согласия, его можно изменить. Нужны, чтобы обработать заявку и связаться с вами.</li>
+          <li><strong>Чат, Telegram-бот и Соня:</strong> имя, имя/username из Telegram, идентификатор чата, контакт для связи, сообщения, выбранный товар, история диалога, бюджет, доставка и оплата. Нужны, чтобы ответить, подобрать вещь и оформить заявку.</li>
+          <li><strong>Счётчики интереса:</strong> просмотры товаров, добавления в корзину и нажатия «Купить». Это обезличенная статистика.</li>
+        </ul>
+        <p>Мы не просим номер банковской карты и паспортные данные. Не указывайте их в сообщениях и комментариях.</p>
+      </div></div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-head" type="button" aria-expanded="false">
+        <h2>3. Согласие и основания обработки</h2>
+        <span class="acc-icon"></span>
+      </button>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p>Заявка из корзины отправляется только после отдельной галочки согласия. Мы обрабатываем данные на основании вашего согласия, для исполнения заказа (или действий по вашей инициативе до его заключения) и для защиты сайта и статистики. Согласие можно отозвать в любой момент, написав <a href="https://t.me/denayme">@denayme</a> или <a href="https://t.me/torostore_bot">@torostore_bot</a>.</p>
+      </div></div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-head" type="button" aria-expanded="false">
+        <h2>4. Cookie и localStorage</h2>
+        <span class="acc-icon"></span>
+      </button>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p>Мы не используем Яндекс.Метрику и сторонние рекламные трекеры.</p>
+        <ul>
+          <li><strong>localStorage</strong> хранит в вашем браузере корзину и избранное, имя и контакт для чата, идентификатор диалога и отметку о закрытии баннера.</li>
+          <li><strong>Cookie</strong>: только техническая сессия для работы мини-приложения Telegram и входа владельца в админку. Для рекламы и аналитики она не используется.</li>
+        </ul>
+        <p>Cookie и localStorage можно очистить в настройках браузера. После этого корзина и чат могут работать некорректно.</p>
+      </div></div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-head" type="button" aria-expanded="false">
+        <h2>5. Кому передаём данные</h2>
+        <span class="acc-icon"></span>
+      </button>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p>Мы не продаём данные и не передаём их рекламодателям. Передача возможна только:</p>
+        <ul>
+          <li><strong>Telegram</strong>: для работы бота, чата и отправки заявки продавцам магазина (@denayme и владельцу);</li>
+          <li><strong>внешним ИИ-сервисам</strong>: чтобы Соня ответила, передаются сообщения и параметры заявки (товар, бюджет, доставка, оплата, история диалога). Контакт из формы заявки отдельно в ИИ не передаётся, но если вы написали его в сообщении чата, он уйдёт вместе с текстом. Такие сервисы могут работать за пределами РФ;</li>
+          <li><strong>службам доставки</strong> (СДЭК, Яндекс Доставка, Почта России, Авито Доставка), если вы согласовали доставку с продавцом;</li>
+          <li><strong>госорганам</strong>: по законному требованию.</li>
+        </ul>
+      </div></div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-head" type="button" aria-expanded="false">
+        <h2>6. Сколько храним</h2>
+        <span class="acc-icon"></span>
+      </button>
+      <div class="acc-body"><div class="acc-body-inner">
+        <ul>
+          <li><strong>Заявки, контакты и переписка</strong>: 3 года с даты последнего обращения (для исполнения заказа и защиты прав).</li>
+          <li><strong>Технические журналы посещений</strong> (IP, устройство, страницы): 12 месяцев.</li>
+          <li><strong>Документы об оплате</strong>: до 5 лет, если они ведутся.</li>
+          <li><strong>Данные в localStorage</strong>: пока вы сами не очистите их в браузере.</li>
+        </ul>
+        <p>После достижения цели или отзыва согласия удаляем или обезличиваем данные в течение 30 дней. По требованию прекратить обработку: в течение 10 рабочих дней. Если удалить технически невозможно, блокируем и удаляем данные в течение 6 месяцев. Данные, которые мы обязаны хранить по закону, удаляем после обязательного срока.</p>
+      </div></div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-head" type="button" aria-expanded="false">
+        <h2>7. Ваши права</h2>
+        <span class="acc-icon"></span>
+      </button>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p>Вы можете запросить информацию о своих данных или их копию, исправить, удалить или заблокировать данные, отозвать согласие и запретить обработку, а также пожаловаться в Роскомнадзор (<a href="https://rkn.gov.ru" target="_blank" rel="noopener">rkn.gov.ru</a>) или в суд.</p>
+        <p>Напишите нам в Telegram <a href="https://t.me/denayme">@denayme</a> или в бот <a href="https://t.me/torostore_bot">@torostore_bot</a>. Отвечаем в течение 10 рабочих дней; срок может быть продлён не более чем на 5 рабочих дней с уведомлением вас о причинах.</p>
+      </div></div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-head" type="button" aria-expanded="false">
+        <h2>8. Безопасность и изменения</h2>
+        <span class="acc-icon"></span>
+      </button>
+      <div class="acc-body"><div class="acc-body-inner">
+        <p>Мы используем HTTPS, ограничиваем доступ к админке и базе данных, храним секреты вне кода и делаем резервные копии. При инциденте с данными уведомляем Роскомнадзор в сроки, установленные 152-ФЗ.</p>
+        <p>Политику можем обновлять при изменении магазина или законодательства. Актуальная версия всегда доступна на этой странице.</p>
+      </div></div>
+    </div>
+
+  </div>
+
+  <div class="bottom">
+    <a href="/stone/" class="back">← В магазин</a>
+    <div class="foot">© 2026 TORO STORE · <a href="/terms">Пользовательское соглашение</a></div>
+  </div>
+</div>
+<script>
+(function(){
+  var heads = document.querySelectorAll('.acc-head');
+  heads.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var item = btn.parentElement;
+      var open = item.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+})();
+</script>
+</body>
+</html>

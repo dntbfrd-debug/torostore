@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <!-- нативность 03.10.2026: цвет интерфейса, режим «как приложение», иконка на домашний экран -->
+    <meta name="theme-color" content="#141614">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="TORO STORE">
+    <link rel="manifest" href="/static/manifest.webmanifest">
+
+<script>/* ТОРО: якорь #catalog в адресе (старая ссылка, копия URL) заставлял браузер прыгать
+   сразу на сетку товаров и превью не показывалось. Снимаем хеш ДО того, как браузер дойдёт
+   до этого места в разметке — тогда любое открытие сайта начинается с превью.
+   Хеши товаров (#st…) не трогаем: они открывают карточку. */
+if (location.hash === '#catalog') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+</script>
+
+<script>/* ТОРО: плавный переход к каталогу. Раньше этим занимался только скрипт сцены — если он
+   не успевал/не запускался или в вкладке оставалась старая версия, клик по «К каталогу»
+   обрабатывал сам браузер и просто прыгал по якорю («нажимаю и резко показывается каталог»).
+   Теперь плавная прокрутка живёт прямо здесь, независимо от сцены; Lenis используем, если он
+   уже есть, иначе ведём сами через requestAnimationFrame. */
+(function(){
+  var DUR = 1300;
+  function catTop(){ var c = document.querySelector('#catalog'); return c ? c.getBoundingClientRect().top + window.scrollY : 0; }
+  function glide(top){
+    /* осознанный скип: пока едем, каскад постов не играет */
+    document.documentElement.classList.add('tb-gliding');
+    setTimeout(function(){ document.documentElement.classList.remove('tb-gliding'); }, DUR + 350);
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    /* Системное «меньше движения»: раньше был мгновенный прыжок — казалось, что кнопка не работает.
+       Теперь короткое, но плавное скольжение (0.35с), а не рывок. */
+    var dur = reduce ? 0.35 : 1.3;
+    if (window.__lenis && window.__lenis.scrollTo) {
+      /* ease-in-out: дефолтный easing у Lenis стартует рывком («резко показывается каталог») */
+      window.__lenis.scrollTo(top, { duration: dur, easing: function(t){ return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; } });
+      return;
+    }
+    var from = window.scrollY, t0 = performance.now();
+    (function step(now){
+      var k = Math.min(1, (now - t0) / (reduce ? 350 : DUR));
+      var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      window.scrollTo(0, from + (top - from) * e);
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('.tb-to-catalog') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href.charAt(0) !== '#') return;        /* переход с превью ведёт скрипт сцены */
+    e.preventDefault();
+    glide(catTop());
+  }, false);
+  /* Пришли с превью по кнопке «К каталогу»: параметр ?to=catalog. */
+  var fromPreview = /bull-stage/.test(document.referrer || '');
+  if (!window.__tbArrived && (/(\?|&)to=catalog/.test(location.search) || fromPreview)) {
+    window.__tbArrived = 1;   /* доезд запускается один раз: иначе inline-скрипт и скрипт сцены удваивали прокрутку */
+    try {
+      var u = new URL(location.href);
+      u.searchParams.delete('to=catalog');
+      history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + u.hash);
+    } catch (err) {}
+    var go = function(){ setTimeout(function(){
+      glide(catTop());
+      /* Высоту сцены скрипт сцены ставит уже после загрузки, поэтому цель могла уехать.
+         После скольжения доводим по факту — иначе каталог вставал с перелётом (−44px). */
+      setTimeout(function(){
+        var d = Math.round(catTop()) - Math.round(window.scrollY);   /* дельта, а не абсолют */
+        if (Math.abs(d) > 8) {
+          if (window.__lenis && window.__lenis.scrollTo) window.__lenis.scrollTo(window.scrollY + d, { duration: 0.35 });
+          else window.scrollTo({ top: window.scrollY + d, behavior: 'smooth' });
+        }
+      }, 1250);
+    }, 420); };
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+  }
+})();
+</script>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>TORO STORE | Stone Island Original, ресейл</title>
+    <link rel="icon" type="image/webp" href="/static/img/toro-logo-96.webp?v=1">
+    <link rel="shortcut icon" type="image/webp" href="/static/img/toro-logo-96.webp?v=1">
+    <link rel="apple-touch-icon" href="/stone-favicon?v=2">
+    {% if auto_open_avito %}
+    <meta name="description" content="Stone Island оригинал в TORO STORE: фото, размер и цена в карточке товара. Санкт-Петербург, доставка по России, помощь с выбором в чате.">
+    {% else %}
+    <meta name="description" content="TORO STORE: реселл Stone Island в Санкт-Петербурге. Оригинальные куртки, худи, свитера, штаны и аксессуары. Доставка по России, подбор размера в чате.">
+    {% endif %}
+    {# Метрика отключена по просьбе владельца #}
+    <meta name="keywords" content="Stone Island, купить Stone Island, реселл Stone Island, Stone Island оригинал, Stone Island бу, Stone Island СПб, Санкт-Петербург">
+    <meta name="author" content="TORO STORE">
+    <link rel="canonical" href="https://torostore.ru{% if auto_open_avito %}/stone/p/{{ auto_open_avito }}{% else %}/stone/{% endif %}">
+    <meta name="robots" content="index, follow">
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="TORO STORE">
+    <meta property="og:title" content="TORO STORE | Stone Island Original">
+    <meta property="og:description" content="Реселл Stone Island в Санкт-Петербурге. Оригинал. Доставка по России.">
+    <meta property="og:url" content="https://torostore.ru/stone/{% if auto_open_avito %}p/{{ auto_open_avito }}{% endif %}">
+    <meta property="og:image" content="https://torostore.ru/brand-logo">
+    <meta property="og:locale" content="ru_RU">
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="TORO STORE | Stone Island Original">
+    <meta name="twitter:description" content="Реселл Stone Island. Оригинал. Санкт-Петербург. Доставка по России.">
+    <meta name="twitter:image" content="https://torostore.ru/brand-logo">
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "TORO STORE",
+      "url": "https://torostore.ru",
+      "logo": "https://torostore.ru/brand-logo",
+      "description": "Реселл Stone Island. Оригинал. Санкт-Петербург.",
+      "address": { "@type": "PostalAddress", "addressLocality": "Санкт-Петербург", "addressCountry": "RU" },
+      "contactPoint": { "@type": "ContactPoint", "contactType": "customer service", "url": "https://t.me/denayme" }
+    }
+    </script>
+        <link rel="stylesheet" href="/static/css/style.css?v=20261218perf1">
+    <!-- Критические шрифты стартуют вместе с CSS; font-display:optional не даёт поздней подмены сетки. -->
+    <link rel="preload" href="/static/manrope.woff2?v=2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/static/jetbrains-400.woff2?v=2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/static/jetbrains-500.woff2?v=2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/static/jetbrains-700.woff2?v=2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/static/TTRoundsNeue-CmdBold.woff2?v=2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/static/img/sand-900.avif?v=1" as="image" type="image/avif" media="(max-width:900px)">
+    <!-- Главная картинка сцены — первый кадр, поэтому качаем её сразу и с приоритетом
+         (раньше она подтягивалась скриптом сцены после разбора всей страницы). -->
+    <!-- Главная картинка сцены: на десктопе качаем её сразу и с приоритетом, на телефоне
+         сцена скрыта — не качаем вообще (media-атрибут у preload Firefox всё равно тянул). -->
+    <script>(function(){if(window.matchMedia&&matchMedia("(min-width:901px)").matches){var l=document.createElement("link");l.rel="preload";l.as="image";l.fetchPriority="high";l.imagesrcset="/stone/media/upload_260816172514426385_7b42aa_0_scene1000.avif?v=1 1x,/stone/media/upload_260816172514426385_7b42aa_0_scene2000.avif?v=1 2x";l.href="/stone/media/upload_260816172514426385_7b42aa_0_scene2000.avif?v=1";document.head.appendChild(l);}})();</script>
+        <style>
+{% if is_webapp %}
+        .navbar{position:sticky;top:calc(12px + var(--tg-safe-area-inset-top, var(--tg-safe-top, 0px)));left:auto;right:auto;margin-top:12px}
+        /* кнопка полного экрана (та же, что на превью) — стили нужны и в мини-аппе,
+           потому что bull-scene.css там не подключён */
+        #fsMini{position:fixed;top:calc(80px + var(--tg-safe-area-inset-top,var(--wa-top,0px)));left:14px;z-index:320;display:none;align-items:center;justify-content:center;
+          width:40px;height:40px;padding:0;background:rgba(10,34,33,.82);color:var(--gold,#ded7c4);cursor:pointer;
+          border:1px solid rgba(222,215,196,.55);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+        #fsMini.show{display:inline-flex}
+        #fsMini:hover{background:rgba(222,215,196,.16);color:#fff}
+        .fs-toggle{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;background:rgba(10,10,8,0.6);border:1px solid rgba(207,199,180,0.25);border-bottom:1px solid rgba(207,199,180,0.4);clip-path:polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);color:var(--gold);cursor:pointer;transition:all .15s;font-family:var(--font-mono);flex-shrink:0}
+        /* ПОЛНЫЙ ЭКРАН (07.10.2026). Нативные кнопки Telegram в полном экране НЕ исчезают:
+           слева «✕ Закрыть», справа «⌄/⋮», полоса ~48px. Прежнее допущение было неверным —
+           своя кнопка выхода уезжала прямо под нативную «✕». Теперь она в правом НИЖНЕМ углу
+           (там нативных кнопок нет), а плашку и ряд размеров опускает скрипт tb-fs-band ниже. */
+        html.tb-fs-on [id=fsToggle]{top:auto!important;left:auto!important;right:8px!important;
+          bottom:calc(10px + var(--mnav-h) + var(--mnav-gap) + var(--tg-safe-area-inset-bottom,0px))!important}
+        /* Место — правый нижний угол. Видимость НЕ трогаем: app.js сам показывает ровно одну
+           кнопку (на телефоне #fsToggle, на широком окне #fsTogglePc). Раньше здесь стоял
+           display:inline-flex!important — он перебивал app.js, и в полном экране появлялись
+           ДВЕ кнопки одна на другой. */
+        html.tb-fs-on #fsTogglePc{position:fixed!important;top:auto!important;left:auto!important;right:12px!important;
+          bottom:calc(16px + var(--tg-safe-area-inset-bottom,0px))!important;z-index:330!important}
+        /* Подсказка-стрелка к кнопке полного экрана (.fs-hint) висела рядом с самой кнопкой
+           и читалась как вторая кнопка («закрыть») — убрана 07.10.2026 по просьбе юзера.
+           Вернуть: удалить это правило. */
+        #fsHint,.fs-hint{display:none!important}
+        /* Плашка cookies (z-index 2147483000, полоса над нижним меню) перекрывала кнопку
+           полного экрана: тап до кнопки не доходил. Пока плашка видима, кнопка поднимается
+           НАД ней на её высоту (--ck-h ставит скрипт ниже). */
+        html.ck-on [id=fsToggle]{bottom:calc(10px + var(--mnav-h) + var(--mnav-gap) + var(--tg-safe-area-inset-bottom,0px) + var(--ck-h,0px))!important}
+        html.ck-on #fsTogglePc{bottom:calc(16px + var(--tg-safe-area-inset-bottom,0px) + var(--ck-h,0px))!important}
+        .fs-toggle:hover{color:var(--text);border-color:rgba(237,232,220,0.2);background:rgba(10,10,8,0.7)}
+        @media(max-width:768px){[id=fsToggle]{position:fixed!important;bottom:calc(10px + var(--mnav-h) + var(--mnav-gap) + var(--tg-safe-area-inset-bottom,0px));right:8px;z-index:300;width:34px;height:34px;display:inline-flex!important;align-items:center;justify-content:center;background:rgba(10,10,8,0.6);border:1px solid rgba(207,199,180,0.25);border-bottom:1px solid rgba(207,199,180,0.4);clip-path:polygon(9px 0, 100% 0, 100% 100%, 0 100%, 0 9px)}}
+        @media(pointer:coarse){[id=fsToggle]{position:fixed!important;bottom:calc(10px + var(--mnav-h) + var(--mnav-gap) + var(--tg-safe-area-inset-bottom,0px));right:8px;z-index:300;width:34px;height:34px;display:inline-flex!important;align-items:center;justify-content:center;background:rgba(10,10,8,0.6);border:1px solid rgba(207,199,180,0.25);border-bottom:1px solid rgba(207,199,180,0.4);clip-path:polygon(9px 0, 100% 0, 100% 100%, 0 100%, 0 9px)}}
+        .fs-hint{position:fixed;z-index:300;pointer-events:none;opacity:0;transition:opacity .4s;color:var(--gold);font-size:24px;animation:fsHintBounce 1s ease-in-out infinite;width:24px;height:24px;text-align:center;line-height:24px}
+        .fs-hint.show{opacity:1}
+        @keyframes fsHintBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+        .is-iphone .modal-glass.animate{animation:modalInIos .5s ease forwards}
+        .is-iphone .modal-glass.closing{animation:modalOutIos .3s ease forwards!important}
+        @keyframes modalInIos{0%{opacity:0;transform:scale(.88) translateY(16px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+        @keyframes modalOutIos{0%{opacity:1;transform:scale(1) translateY(0)}100%{opacity:0;transform:scale(.88) translateY(24px)}}
+        @keyframes defectInIos{0%{opacity:0;transform:scale(.8) translateY(24px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+        /* ВЕБАПП: определение устройства через pointer type */
+        @media (pointer: coarse){
+            .modal-glass{max-height:92vh}
+            .modal-gallery-wrap{max-height:none;overflow:visible}
+            .modal-gallery img{max-height:none;object-fit:cover}
+            .modal-close{display:none!important}
+            #dashOverlay .modal-close{display:flex!important}
+            .dash-cancel-btn{display:inline-block!important}
+            #statsOverlay .modal-close{display:flex!important}
+            #measureOverlay .modal-close{display:flex!important}
+            #modalGlass .modal-handle{display:none!important}
+            .modal-swipe-hint,.modal-swipe-hint-right{display:flex!important}
+            .modal-info{padding:10px 16px 14px}
+            .modal-meta span{font-size:12px;padding:2px 8px}
+            .modal-desc{font-size:11px;line-height:1.4;max-height:22vh;overflow-y:auto}
+            .modal-price{font-size:18px;margin-bottom:6px}
+            .modal-avito{padding:7px 18px;font-size:12px;letter-spacing:1.5px}
+            .modal-glass.animate{animation:modalInMobile .35s ease-out forwards}
+            .modal-glass.closing{animation:modalOutMobile .25s ease forwards!important}
+            @keyframes modalInMobile{0%{opacity:0;transform:translateY(80px)}100%{opacity:1;transform:translateY(0)}}
+            @keyframes modalOutMobile{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(80px)}}
+        }
+        /* ПК в маленьком окне (дефолтный размер окна миниаппа ТГ): крестик закрытия товарной модалки */
+        @media (max-width: 768px){
+            body.tg-pc #modalGlass .modal-close{display:flex!important;position:absolute;top:10px;right:10px;z-index:40;width:34px;height:34px;align-items:center;justify-content:center;background:rgba(10,10,8,0.75);border:1px solid rgba(237,232,220,0.12);border-bottom:1px solid rgba(237,232,220,0.25);clip-path:polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);color:var(--text);cursor:pointer}
+        }
+        @media (pointer: fine) and (max-width: 768px){
+            body #modalGlass .modal-close{display:flex!important;position:absolute;top:10px;right:10px;z-index:40;width:34px;height:34px;align-items:center;justify-content:center;background:rgba(10,10,8,0.75);border:1px solid rgba(237,232,220,0.12);border-bottom:1px solid rgba(237,232,220,0.25);clip-path:polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);color:var(--text);cursor:pointer}
+        }
+        @media (pointer: fine), (min-width: 769px){
+            .modal-glass{max-width:600px;width:92%;max-height:96vh}
+            .modal-close{display:flex!important;position:absolute;top:10px;right:10px;z-index:10;width:34px;height:34px;background:rgba(10,10,8,0.75);border:1px solid rgba(237,232,220,0.12);border-bottom:1px solid rgba(237,232,220,0.25);clip-path:polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);color:var(--text);font-size:16px;cursor:pointer;align-items:center;justify-content:center}
+            #modalGlass .modal-handle{display:none!important}
+            .modal-swipe-hint,.modal-swipe-hint-right{display:none!important}
+            .modal-gallery-wrap{max-height:none;overflow:visible}
+            .modal-gallery img{max-height:none;object-fit:cover}
+            .modal-gallery-nav{display:flex!important}
+.modal-glass.animate{animation:modalIn 1s cubic-bezier(.4,0,.2,1) forwards}
+.modal-glass.closing{animation:modalOut .4s ease forwards}
+        }
+{% endif %}
+        /* юзер: группы в меню — внутри плотно, между группами 22px */
+.nav-links li.nav-grp{margin-right:46px!important}   /* 46 + базовый gap 2 = 48px между группами */   /* 18 + базовый gap 8 = 26px между группами:
+   при плотных кнопках 22px читалось как обычный зазор и группы не разделялись */
+</style>
+{% if is_webapp %}
+    <style>
+        body{position:relative}
+            .no-spin::-webkit-inner-spin-button,.no-spin::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.no-spin{-moz-appearance:textfield}
+        /* Ручное растягивание миниаппа: держим мобильную навигацию до 1420px,
+           т.к. десктопное меню (6 категорий + акции) влезает только от ~1420px */
+        @media (min-width:769px) and (max-width:1420px){
+            .nav-links{display:none!important}
+            .nav-actions{display:none!important}
+            .nav-toggle{display:inline-flex!important;align-items:center;justify-content:center;width:34px;height:34px;background:rgba(10,10,8,0.6);border:1px solid rgba(207,199,180,0.25);border-bottom:1px solid rgba(207,199,180,0.4);color:var(--gold);font-size:14px;cursor:pointer;flex-shrink:0;animation:none!important}
+            .nav-inner{display:flex!important;align-items:center;gap:4px;overflow:hidden;max-width:0;opacity:0;transition:all .35s ease}
+            .navbar.open .nav-inner{max-width:500px;opacity:1}
+            .nav-mb-left,.nav-mb-right{display:block!important;font-size:12px!important;letter-spacing:1px;text-transform:uppercase;text-decoration:none;color:var(--text);font-family:var(--font-mono);white-space:nowrap;padding:6px 10px;background:rgba(10,10,8,0.5);border:1px solid rgba(237,232,220,0.1);border-bottom:1px solid rgba(237,232,220,0.25);flex-shrink:0}
+            .nav-mb-right-group{display:flex;align-items:center;gap:3px}
+            /* gap:6px обязателен: у .nav-logo стоит margin-left:-8px, и без зазора
+               название уезжает под бургер ровно на эти 8px (в 769–1024px зазор
+               давало правило из style.css — в 1025–1420px его нет) */
+            .navbar{width:fit-content!important;margin:0 auto 0 8px!important;justify-content:flex-start!important;flex-wrap:nowrap!important;height:auto!important;min-height:44px;padding:5px 10px!important;gap:6px!important}
+            .mobile-nav{display:grid!important;max-width:520px!important;margin:0 auto!important}
+            .mobile-nav a{font-size:12px!important;padding:0 6px!important;letter-spacing:0.5px}
+            .mobile-all-pill{display:flex!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:fit-content;max-width:calc(100% - 16px);bottom:calc(10px + var(--mnav-h) + var(--mnav-gap) + var(--tg-safe-area-inset-bottom,0px))!important}
+            .mobile-all-pill a{font-size:12px!important;padding:5px 9px!important}
+            [id=fsToggle]{position:fixed!important;bottom:calc(10px + var(--mnav-h) + var(--mnav-gap) + var(--tg-safe-area-inset-bottom,0px));right:8px;z-index:300;width:40px;height:40px;align-items:center;justify-content:center;background:rgba(10,10,8,0.7);border:1px solid rgba(207,199,180,0.3);border-bottom:1px solid rgba(207,199,180,0.5);clip-path:polygon(9px 0, 100% 0, 100% 100%, 0 100%, 0 9px);color:var(--gold)}
+        }
+        @media (min-width:1421px){ [id=fsToggle]{position:fixed!important;bottom:calc(16px + var(--tg-safe-area-inset-bottom,0px));right:12px;z-index:300;width:40px;height:40px;align-items:center;justify-content:center;background:rgba(10,10,8,0.7);border:1px solid rgba(207,199,180,0.3);border-bottom:1px solid rgba(207,199,180,0.5);clip-path:polygon(9px 0, 100% 0, 100% 100%, 0 100%, 0 9px);color:var(--gold)} }
+</style>
+<script src="/static/telegram-web-app.js"></script>
+{% endif %}
+<style>#pageLoader{animation:pageLoaderFallback .5s ease 4s forwards}@keyframes pageLoaderFallback{to{opacity:0;visibility:hidden;pointer-events:none}}</style>
+<style>
+/* --- Компактные меню: единая высота и вид (мобильная версия + мини-апп в маленьком окне) ---
+   Верхнее меню (.navbar), нижнее (.mobile-nav) и пилюля категорий (.mobile-all-pill)
+   держат одну высоту --menu-h, один фон/рамку и одну типографику.
+   Блюра на мобилке НЕТ (прямое требование юзера): панели непрозрачные, так дешевле
+   и без срывов при скролле. Блюр — только ПК-версия (style.css: .navbar blur(24px)). */
+@media (max-width:768px){
+  :root{--menu-h:44px;--mnav-h:0px}   /* нижнего меню категорий больше нет: пилюля/fsToggle стоят в 18px от низа */
+  .navbar{height:var(--menu-h)!important;min-height:var(--menu-h)!important;max-height:var(--menu-h)!important;
+          padding:3px 10px!important;flex-wrap:nowrap!important;overflow:hidden!important;
+          background:rgba(21,23,20,0.97)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+          border:1.5px solid var(--sand)!important;box-shadow:0 4px 24px rgba(0,0,0,0.25),inset 0 1px 0 rgba(255,255,255,0.03)!important}
+  .navbar .nav-logo-text{font-size:20px!important;letter-spacing:2px!important}
+  .mobile-nav{height:var(--mnav-h,52px)!important;padding:0 4px!important;gap:2px!important;
+              background:rgba(21,23,20,0.95)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1.5px solid var(--sand)!important}
+  .mobile-all-pill{height:var(--menu-h)!important;padding:0 3px!important;
+              background:rgba(21,23,20,0.95)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1.5px solid var(--sand)!important}
+  .mobile-nav a,.mobile-all-pill a{height:100%!important;min-height:0!important;font-size:10px!important;letter-spacing:0.3px!important;
+              padding:0 4px!important;line-height:1.05!important;box-sizing:border-box!important}
+  .mobile-all-pill a{padding:0 9px!important}
+  .mobile-nav svg,.mobile-all-pill svg{width:17px!important;height:17px!important}
+  /* пилюля категорий: убрать вертикальный скролл */
+  .mobile-all-pill{overflow-x:auto!important;overflow-y:hidden!important;align-items:center!important}
+  .mobile-all-pill a{height:100%!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important}
+  .mobile-all-pill .pill-toggle{height:100%!important;display:inline-flex!important;align-items:center!important;padding:0 4px!important}
+  /* фильтр размеров: панель в том же ритме, кнопки размеров = высота меню */
+  .size-filter{padding:4px 0 5px!important;gap:5px!important}
+}
+/* Кнопки размеров (S/M/L/XL) — высотой ровно с меню, крупнее и читаемее */
+@media (max-width:1420px){
+  /* 03.10.2026: 44px — единая высота меню на телефоне (было 40, меню/шапка 44 — ряд выглядел ниже) */
+  .size-filter a{height:44px!important;min-height:44px!important;box-sizing:border-box!important;
+                 display:inline-flex!important;align-items:center!important;justify-content:center!important;
+                 padding:0 8px!important;font-size:11px!important;letter-spacing:0.3px!important;line-height:1!important}
+  .size-filter{gap:4px!important}
+}
+/* Нижнее меню, тач (мобильный сайт и мини-апп на телефоне): только названия, без иконок — читаемо */
+@media (pointer: coarse) and (max-width:768px){
+  .mobile-nav svg{display:none!important}
+  .mobile-nav a{font-size:11px!important;letter-spacing:0!important;padding:0 1px!important;
+                line-height:1.15!important;white-space:nowrap!important}
+}
+/* Растянутый мини-апп на ПК (769–1420px): нижнее меню и пилюля держат ту же высоту 40px */
+@media (min-width:769px) and (max-width:1420px){
+  .mobile-nav{height:44px!important;padding:0 4px!important;gap:2px!important;
+              background:rgba(30,32,29,0.75)!important;border:1.5px solid var(--sand)!important}
+  .mobile-all-pill{height:44px!important;padding:0 3px!important;align-items:center!important;
+              background:rgba(30,32,29,0.75)!important;border:1.5px solid var(--sand)!important}
+  /* верхняя панель в мини-аппе тоже ровно 40px (свет-переключатель её распирал до 68px) */
+  body.tg-pc .navbar,body.webapp .navbar{height:44px!important;min-height:44px!important;max-height:44px!important;
+              padding:3px 10px!important;overflow:visible!important}
+}
+/* Нижнее меню, мышь (ПК: мини-апп и в дефолтном маленьком окне, и растянутый до 1420px):
+   иконка во всю высоту; при наведении иконка «складывается» (приём плюс→минус из политики)
+   и проявляется название */
+@media (pointer: fine) and (max-width:1420px){
+  .mobile-nav a{position:relative!important;overflow:hidden!important;padding:0 2px!important;
+                font-size:10px!important;letter-spacing:0.3px!important}
+  .mobile-nav a svg{display:block!important;width:28px!important;height:28px!important;margin:0 auto!important;
+     transition:opacity .26s ease,transform .34s cubic-bezier(.34,1.4,.64,1)!important}
+  .mobile-nav a .mnav-t{position:absolute!important;left:0!important;right:0!important;top:50%!important;
+     transform:translateY(-50%) scale(.84)!important;opacity:0!important;text-align:center!important;
+     font-size:10px!important;line-height:1.1!important;white-space:nowrap!important;
+     transition:opacity .24s ease .05s,transform .3s cubic-bezier(.34,1.4,.64,1) .05s!important}
+  .mobile-nav a:hover svg,.mobile-nav a:focus-visible svg{opacity:0!important;transform:scale(.5) rotate(-90deg)!important}
+  .mobile-nav a:hover .mnav-t,.mobile-nav a:focus-visible .mnav-t{opacity:1!important;transform:translateY(-50%) scale(1)!important}
+}
+/* Кнопки верхней панели в мини-аппе: фирменный скос правого верхнего угла.
+   Действует и в мобильной вёрстке, и при ручном растягивании окна (769–1420px),
+   где правила из style.css (только ≤768px) не применяются. */
+.nav-mb-left,.nav-mb-right,.nav-toggle{clip-path:polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%)!important}
+/* Пилюля категорий (Все / ♥ / Архив) — без вертикального скролла и полосы прокрутки:
+   при дробных высотах браузер (Firefox/Zen, WebView) считал контент выше контейнера. */
+.mobile-all-pill{overflow-y:hidden!important;overflow-x:auto!important;align-items:center!important;
+   flex-wrap:nowrap!important;scrollbar-width:none!important;-ms-overflow-style:none!important}
+.mobile-all-pill::-webkit-scrollbar{height:0!important;width:0!important;display:none!important}
+.mobile-all-pill a,.mobile-all-pill .pill-toggle,.mobile-all-pill .pill-links{max-height:100%!important}
+/* ПК-меню (>1420px, мышь): как в мини-аппе — в покое иконка, при наведении она складывается
+   (приём плюс→минус из политики) и проявляется название. Подписи оборачивает app.js в .navl-t. */
+@media (min-width:1421px) and (pointer:fine){
+  .nav-links{gap:2px!important}   /* внутри группы — минимальный зазор */
+  .nav-links li a{position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+     min-height:44px!important;height:100%!important;box-sizing:border-box!important;
+     width:var(--navw,97px)!important;   /* ширина = самая длинная подпись + 26px (padding 12 + срез угла 9 + воздух 5).
+        Считает app.js по фактической ширине подписи в ТВОЁМ браузере: жёсткие px не учитывали масштаб шрифта */
+  }
+  .nav-links li a svg{position:absolute!important;left:50%!important;top:50%!important;width:36px!important;height:36px!important;   /* 36px = проверенный размер. Высота кнопки 44px — масштабировать иконку вверх нельзя, вылезет за края */margin:0!important;
+     transform:translate(-50%,-50%)!important;
+     transition:opacity .24s ease,transform .32s cubic-bezier(.34,1.4,.64,1)!important}
+  .nav-links li a .navl-t{opacity:0!important;transform:scale(.92)!important;white-space:nowrap!important;
+     transition:opacity .22s ease .05s,transform .3s cubic-bezier(.34,1.4,.64,1) .05s!important}
+  .nav-links li a:hover svg,.nav-links li a:focus-visible svg{opacity:0!important;
+     transform:translate(-50%,-50%) scale(.45) rotate(-90deg)!important}
+  .nav-links li a:hover .navl-t,.nav-links li a:focus-visible .navl-t{opacity:1!important;transform:scale(1)!important}
+}
+/* Кнопки товарной модалки: «СМОТРЕТЬ НА АВИТО» — это <a>, остальные <button>; без flex
+   они выравнивались по разным базовым линиям и «авито» стояла чуть ниже. */
+.modal-actions{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:8px!important}
+.modal-actions > .modal-avito{margin-left:0!important}
+</style>
+<style>
+/* ── ПЕСОК на странице карточек: нижние 40% экрана, верх — градиент ────────────────
+   Требование юзера: текстура закрывает 40% низа, выше — градиентный переход в фон.
+   Слой .cat-sand висит последним в обёртке .cat-bottom (каталог + футер) и липнет к
+   НИЖНЕЙ кромке окна: position:sticky не зависит от fixed-фона (тот на этой странице
+   уезжает при скролле), поэтому фон стоит на месте, а полоса идёт до конца страницы.
+   Высота 40vh. Сверху текстуру гасит МАСКА — где маска прозрачна, видно фон сайта как
+   есть, поэтому стыка быть не может (цвет подбирать не нужно).
+   z-index:-2 — отрицательный слой рисуется НИЖЕ карточек и текста футера (они z-index:1)
+   и выше фона страницы: перекрыть контент он не может. Full-bleed — отрицательные margin. */
+.cat-bottom{position:relative}
+.cat-sand{position:sticky;bottom:0;height:40vh;margin-top:-40vh;
+  margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);
+  z-index:-2;pointer-events:none;
+  background:url('/static/img/sand.jpg?v=7') 0 0/900px repeat;
+  /* По умолчанию лёгкая 900px-плитка (58 КБ); тяжёлая retina-версия — только десктопу ниже. */
+  background-image:image-set(url('/static/img/sand-900.avif?v=1') type('image/avif') 1x,
+    url('/static/img/sand.jpg?v=7') 1x);
+  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,.22) 12%,
+    rgba(0,0,0,.55) 24%, rgba(0,0,0,.85) 34%, #000 45%, #000 100%);
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,.22) 12%,
+    rgba(0,0,0,.55) 24%, rgba(0,0,0,.85) 34%, #000 45%, #000 100%)}
+@media (min-width:901px){
+  .cat-sand{background-image:image-set(url('/static/img/sand-900.avif?v=1') type('image/avif') 1x,
+    url('/static/img/sand-1400.avif?v=1') type('image/avif') 2x,
+    url('/static/img/sand.jpg?v=7') 1x)}
+}
+/* карточки и текст футера — выше слоя */
+#catalog > .section-header, #catalog > .grid,
+.footer, .footer > *{position:relative;z-index:1}
+/* Мини-аппа: сцена лежит в разметке, но в обычном (неполноэкранном) режиме скрыта —
+   display:none ещё и не даёт браузеру скачивать её картинки. В полном экране показываем
+   всё как на сайте: превью, переход к каталогу и т.д. */
+body.webapp .tb-embed{display:none}
+html.tb-fs-on body.webapp .tb-embed{display:block}
+/* Узкое окно (телефон, сжатое окно) — сцены нет, значит и её кнопок быть не должно:
+   иначе при растягивании остаются висеть «К каталогу» и кнопка полного экрана. */
+@media (max-width:900px){ .tb-embed, html.tb-fs-on body.webapp .tb-embed{display:none!important} }
+/* В мини-аппе своя кнопка полного экрана в шапке — плавающую не дублируем. */
+body.webapp #fsMini{display:none!important}
+/* «К каталогу» скрипт сцены переносит в body (чтобы жила вне слоёв сцены) — поэтому
+   её не прячет display:none у .tb-embed. В мини-аппе показываем её только в полном экране. */
+body.webapp .tb-to-catalog{display:none!important}
+html.tb-fs-on body.webapp .tb-to-catalog{display:flex!important}
+/* сжатое окно: сцены нет — кнопки сцены тоже быть не должно, даже в полном экране */
+@media (max-width:900px){ html body.webapp .tb-to-catalog, html.tb-fs-on body.webapp .tb-to-catalog{display:none!important} }
+/* Каталог уже на экране — «К каталогу» больше не нужна (в сцене мини-аппы свой расчёт
+   не срабатывает: сцена появляется позже, чем скрипт мериет её размеры). */
+html.tb-cat-seen body.webapp .tb-to-catalog{display:none!important}
+/* «К каталогу» без сцены (нет bull-scene.css) не должна висеть голой ссылкой в углу:
+   прячем по умолчанию; стили сцены позже перебивают это на .tb-to-catalog{display:inline-flex} */
+.tb-to-catalog{display:none}
+</style>
+<!-- ===== ШАПКА: три кнопки одной группой слева (07.10.2026) =====
+     TORO STORE (кнопка меню) → Архив → Избранное. Нижняя пилюля «Все/Архив» убрана:
+     её кнопки теперь в шапке, «Все» — первая строка меню категорий. ===== -->
+<style id="navGroupCss">
+.navbar{justify-content:flex-start!important;gap:12px!important}
+.nav-actions{margin-left:auto!important}
+.nav-links{margin:0!important;padding:0!important;list-style:none!important}
+.nav-links li{list-style:none!important}
+@media (min-width:1421px){
+  .nav-links{display:flex!important;gap:2px!important}
+}
+@media (max-width:1420px){
+  .nav-links{display:flex!important;gap:4px!important}
+  .nav-links li a{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;
+    border:1px solid rgba(237,232,220,.14)!important;background:rgba(10,10,8,.35)!important;
+    clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%)!important}
+  .nav-links li a svg{position:static!important;width:20px!important;height:20px!important;margin:0!important;opacity:1!important;transform:none!important}
+  .nav-links li a .navl-t{display:none!important}
+  .navbar .nav-logo-text{font-size:15px!important}
+}
+/* значок логотипа рядом с надписью TORO STORE (в _src/style.css он скрыт: .nav-logo-img{display:none}) */
+@media (min-width:769px){
+  .navbar .nav-logo-img{display:block!important;width:auto!important;height:48px!important}
+  .navbar .nav-logo{gap:10px!important}
+}
+/* значок Torostore виден и на телефоне (в _src/style.css он скрыт) */
+.nav-logo-tt{display:flex;flex-direction:column;align-items:flex-start;line-height:1!important}
+.nav-logo-cap{font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:2.4px;text-transform:uppercase;
+  color:#bfb7a4;margin-top:3px;white-space:nowrap}
+@media (pointer:fine){.nav-logo:hover .nav-logo-cap{color:var(--gold-text)}}
+@media (max-width:768px){
+  .navbar .nav-logo-img{display:block!important;width:auto!important;height:38px!important}
+  .navbar .nav-logo{gap:7px!important}
+  .nav-logo-cap{font-size:9.5px!important;letter-spacing:1.8px!important;margin-top:2px!important;color:#bfb7a4!important}
+}
+/* иконки категорий в панели несут inline margin-right:6px из разметки шапки — выравниваем столбец */
+.tm-cat svg{margin-right:0!important;vertical-align:middle!important}
+/* панель меню крупнее (ПК и капсула; на телефоне своя ширина 100vw−16px) */
+@media (min-width:769px){
+  .tm-panel{width:420px!important}
+  .tm-brand{height:70px!important;padding:0 16px!important}
+  .tm-cat{height:56px!important;padding:0 16px!important}
+  .tm-cat svg{width:23px!important;height:23px!important}
+  .tm-brand-name{font-size:16px!important;letter-spacing:2.4px!important}
+  .tm-cat span{font-size:14px!important}
+  .tm-mark{width:36px!important;height:36px!important;font-size:11px!important}
+  .tm-n{font-size:12.5px!important}
+  .tm-cat .tm-n{font-size:12px!important}
+  .tm-head{padding:9px 16px 11px!important}
+  .tm-view{padding:9px 0 11px!important}
+  .tm-kicker{font-size:10.5px!important}
+}
+/* затемнение фона при открытом меню: начинается ПОД шапкой, шапка остаётся яркой и кликабельной */
+.tm-scrim{position:fixed;left:0;right:0;bottom:0;top:64px;z-index:190;background:rgba(3,10,9,.62);
+  opacity:0;pointer-events:none;transition:opacity .22s ease}
+.tm-scrim.tm-on{opacity:1;pointer-events:auto}
+/* фон ЗА панелью: затемнение + лёгкий блюр; подложка начинается от низа шапки, шапку не трогаем */
+.tm-scrim{background:rgba(3,10,9,.5)!important;backdrop-filter:blur(3px) saturate(.95);
+  -webkit-backdrop-filter:blur(3px) saturate(.95)}
+/* панель-стекло: сквозь неё видно затемнённый и размытый фон — и на ПК, и на телефоне */
+.tm-panel{background:rgba(24,26,23,.72)!important;backdrop-filter:blur(12px) saturate(1.05)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.05)!important}
+/* значки брендов: рисованные line-SVG вместо буквенных плашек */
+.tm-mark{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+  color:var(--gold)!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+.tm-mark svg{width:100%;height:100%;display:block}
+.tm-brand .tm-mark svg{transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.tm-brand:hover .tm-mark.tm-spin svg{transform:rotate(180deg)}
+.tm-brand:hover .tm-mark.tm-lens svg{transform:scale(1.12)}
+/* анимация открытия: золотая линия по верхней кромке панели вьезжает слева направо */
+.tm-dash{transform:scaleX(0);transform-origin:left center;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.tm-panel.tm-on .tm-dash{transform:scaleX(1)}
+/* верхняя линия при открытии — как у меню каталога, теперь и у карточки товара, и у корзины */
+.toro-topline{position:absolute;left:0;top:0;right:16px;height:2px;background:var(--gold);z-index:9;pointer-events:none;transform:scaleX(0);transform-origin:left center}
+#modalOverlay .modal-glass.animate .toro-topline{animation:toroLineIn .6s cubic-bezier(.2,.8,.2,1) both}
+#modalOverlay .modal-glass.closing .toro-topline{transform:scaleX(1)}
+.cart-overlay.show .cart-sheet .toro-topline{animation:toroLineIn .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes toroLineIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* анимация категорий: при наведении выезжает золотая черта и строка сдвигается */
+.tm-cat{position:relative}
+.tm-cat::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:2px;background:var(--gold);
+  transform:scaleY(0);transition:transform .24s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.tm-cat:hover::before{transform:scaleY(1)}
+.tm-cat:hover{padding-left:20px!important;background:rgba(207,199,180,.07)!important}
+@media (max-width:768px){
+  .tm-panel{background:rgba(18,20,18,.82)!important;backdrop-filter:blur(9px)!important;
+    -webkit-backdrop-filter:blur(9px)!important}
+  .tm-scrim{backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important}
+  .tm-scrim.tm-on{backdrop-filter:blur(2px)!important}
+}
+/* логотипы брендов — картинками (присланные файлы, фон вырезан, перекрашены в золото) */
+.tm-mark{width:56px!important;height:48px!important;padding:0!important}
+.tm-mark img{height:100%;width:auto;max-width:100%;object-fit:contain;display:block;
+  transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.tm-brand:hover .tm-mark img{transform:scale(1.08)}
+/* подложка лежит в одной обёртке с шапкой: 100 — выше контента, ниже самой шапки (200),
+   поэтому затемняется фон ЗА плашкой шапки, а сама плашка остаётся яркой */
+.tm-scrim{z-index:100!important;top:0!important}
+@media (max-width:768px){.tm-mark{width:48px!important;height:40px!important}}
+/* строка «Все» — весь каталог: значок-сетка вместо логотипа бренда */
+.tm-mark-grid{border-color:rgba(207,199,180,.35)!important}
+.tm-mark-grid svg{width:22px;height:22px;color:var(--gold)}
+.tm-brand.tm-all .tm-brand-name{-webkit-text-fill-color:var(--gold-text)!important}
+/* ===== 07.10.2026: верхнее меню без кнопки раскрытия подменю =====
+   Бургер и блок .nav-inner (Отзывы/Помощь) убраны и на телефоне, и в мини-аппе до 1420px.
+   Те же ссылки живут в подвале меню каталога (.tm-foot) — один тап, без раскрытия.
+   На ПК (>=1421px) подвал скрыт: там те же ссылки стоят в .nav-actions. */
+.nav-toggle,.nav-inner{display:none!important}
+@media (max-width:768px){
+  /* бургера нет (07.10.2026): ширина плашки больше не задаётся контентом — тянем на всю обёртку */
+  .navbar{width:calc(100% - 16px)!important;box-sizing:border-box!important}
+  /* лого слева, Архив/Избранное — к правому краю (бургера и блока Отзывы/Помощь больше нет) */
+  .navbar .nav-links{margin-left:auto!important}
+}
+.tm-foot{display:none}
+@media (max-width:1420px){
+  .tm-foot{display:flex!important;align-items:stretch;gap:6px;padding:9px 10px 10px;
+    border-top:1px solid rgba(207,199,180,.22);background:rgba(10,26,25,.32)}
+  .tm-foot a{flex:1 1 0;min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    box-sizing:border-box;padding:0 6px;text-decoration:none;cursor:pointer;
+    font-family:var(--font-mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--sand);
+    background:rgba(10,10,8,.35);border:1px solid rgba(237,232,220,.12);border-bottom:1px solid rgba(237,232,220,.26);
+    clip-path:polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);white-space:nowrap}
+  .tm-foot a svg{width:14px;height:14px;flex-shrink:0}
+  .tm-foot a:hover,.tm-foot a:focus-visible{color:var(--gold);border-color:rgba(207,199,180,.45)}
+  /* бургера нет — лого встаёт с тем же отступом 10px, что и плашка (было -8px под бургер) */
+  .navbar .nav-logo{margin-left:0!important}
+}
+</style>
+
+</head>
+<body class="{% if is_webapp %}webapp{% endif %}">
+<div class="bg-breath" aria-hidden="true"></div>
+
+<!-- ===== СТРАНИЦА 1: TORO BULL STAGE (превью) =====
+     Паттерн track + sticky stage: #tbPin — «трек» (высота = экран + проход по 4 постам),
+     сцена внутри — sticky на всю высоту экрана. Пока трек не кончился, сцена закреплена
+     и видно ТОЛЬКО её; когда трек кончился, сцена сама уезжает вверх и открывает страницу 2
+     (шапка + каталог) — без слушателей скролла и перехвата колеса, всё делает геометрия.
+     Стоит ПЕРВЫМ в body, поэтому накрывает шапку (z-index 300 против 200). -->
+<div class="tb-embed">
+{{ bull_stage|safe }}
+
+<a href="#catalog" class="tb-to-catalog" data-hide-when="#catalog" aria-label="Пропустить посты и перейти сразу к товарам">
+  <span>К каталогу</span>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 4v14M6 13l6 6 6-6"/></svg>
+</a>
+<button class="fs-mini" id="fsMini" type="button" aria-label="Полноэкранный режим" title="Полноэкранный режим"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter"><path class="fs-mini-ico" d="M4 9.6V4h5.6M20 9.6V4h-5.6M4 14.4V20h5.6M20 14.4V20h-5.6"/></svg></button>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="pageLoader" style="position:fixed;inset:0;z-index:9999;background:var(--bg-dark);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .4s;font-family:var(--font)">
+<div style="position:relative;width:120px;height:60px;margin-bottom:24px;display:flex;align-items:flex-end;gap:6px;justify-content:center">
+<span style="display:block;width:8px;height:48px;background:var(--gold);border-radius:4px;transform-origin:50% 100%;animation:waveBar 1.2s ease-in-out infinite"></span>
+<span style="display:block;width:8px;height:48px;background:var(--gold);border-radius:4px;transform-origin:50% 100%;animation:waveBar 1.2s ease-in-out .1s infinite"></span>
+<span style="display:block;width:8px;height:48px;background:var(--gold);border-radius:4px;transform-origin:50% 100%;animation:waveBar 1.2s ease-in-out .2s infinite"></span>
+<span style="display:block;width:8px;height:48px;background:var(--gold);border-radius:4px;transform-origin:50% 100%;animation:waveBar 1.2s ease-in-out .3s infinite"></span>
+<span style="display:block;width:8px;height:48px;background:var(--gold);border-radius:4px;transform-origin:50% 100%;animation:waveBar 1.2s ease-in-out .4s infinite"></span>
+</div>
+<div id="loaderMsg" style="color:var(--text-dim);font-size:13px;letter-spacing:1px;text-align:center;transition:opacity .3s">Загружаем каталог...</div>
+<div style="margin-top:16px;width:120px;height:2px;background:rgba(255,255,255,.06);border-radius:1px;overflow:hidden">
+<div id="loaderBar" style="height:100%;background:var(--gold);border-radius:1px;transition:width .3s;width:0%"></div>
+</div>
+</div>
+<div class="lantern"></div><div class="lantern-glow"></div>
+<div class="dark-fog dark-fog-1"></div><div class="dark-fog dark-fog-2"></div><div class="dark-fog dark-fog-3"></div><div class="dark-fog dark-fog-4"></div><div class="dark-fog dark-fog-5"></div><div class="light-blob"></div><div class="dark-vignette"></div>
+<div class="mob-orb mob-orb-a"></div><div class="mob-orb mob-orb-b"></div>
+
+
+<!-- ===== FLOATING CORRIDA GROUPS ===== -->
+<div class="corrida-group" id="cg1" style="top:15%;left:35%"><div class="si-wrap"><div class="si-float si-toro"></div></div><div class="si-wrap" style="top:5px;left:160px"><div class="si-float si-red"></div></div><div class="si-wrap" style="top:-35px;left:105px"><div class="si-float si-red"></div></div></div>
+<div class="corrida-group" id="cg3" style="top:78%;left:5%"><div class="si-wrap"><div class="si-float si-toro"></div></div><div class="si-wrap" style="top:-20px;left:130px"><div class="si-float si-red"></div></div><div class="si-wrap" style="top:45px;left:170px"><div class="si-float si-red"></div></div><div class="si-wrap" style="top:25px;left:90px"><div class="si-float si-red"></div></div></div>
+<div class="corrida-group" id="cg5" style="top:62%;right:9%;left:auto"><div class="si-wrap"><div class="si-float si-toro"></div></div><div class="si-wrap" style="top:-10px;left:-155px"><div class="si-float si-red"></div></div><div class="si-wrap" style="top:45px;left:-110px"><div class="si-float si-red"></div></div></div>
+
+<!-- ===== MAIN CONTENT WRAPPER ===== -->
+<div style="position:relative;z-index:1">
+
+<!-- ===== COMPASS DECORATIONS (SVG exported as data URIs for performance) ===== -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="compass" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="48" fill="none" stroke="currentColor" stroke-width="1"/>
+        <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="0.5"/>
+        <line x1="50" y1="2" x2="50" y2="98" stroke="currentColor" stroke-width="0.5"/>
+        <line x1="2" y1="50" x2="98" y2="50" stroke="currentColor" stroke-width="0.5"/>
+        <polygon points="50,10 44,44 10,50 44,56 50,90 56,56 90,50 56,44" fill="currentColor" opacity="0.3"/>
+        <polygon points="50,20 47,47 20,50 47,53 50,80 53,53 80,50 53,47" fill="currentColor"/>
+    </symbol>
+    <symbol id="bull" viewBox="0 0 100 100">
+        <ellipse cx="50" cy="55" rx="18" ry="22" fill="none" stroke="currentColor" stroke-width="3"/>
+        <path d="M32 45 Q25 30 18 28 Q22 35 28 42" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        <path d="M68 45 Q75 30 82 28 Q78 35 72 42" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="43" cy="50" r="3" fill="currentColor"/>
+        <circle cx="57" cy="50" r="3" fill="currentColor"/>
+        <path d="M44 60 Q50 66 56 60" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M32 67 Q28 72 34 76" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M68 67 Q72 72 66 76" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M7 17L17 7M17 7H7M17 7V17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="shop" viewBox="0 0 24 24">
+        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="catalog-icon" viewBox="0 0 24 24">
+        <rect x="2" y="4" width="8" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <rect x="14" y="4" width="8" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <rect x="2" y="16" width="8" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <rect x="14" y="16" width="8" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="telegram" viewBox="0 0 24 24">
+        <path d="M21.5 3.5L2.5 10.5L10 13.5L14 20L17 7L21.5 3.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M10 13.5L14 20L17 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    </symbol>
+</svg>
+
+<!-- Градиент для иконок меню: красный → золото (07.10.2026). objectBoundingBox —
+     каждый значок получает переход по своей рамке. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="toroGrad" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#cfc7b4"/><stop offset="0.45" stop-color="#e3ddcb"/>
+    <stop offset="1" stop-color="#cfc7b4"/>
+  </linearGradient>
+</defs></svg>
+
+{% set disc_ns = namespace(n=0) %}{% for p in products %}{% if p.old_price and p.old_price > p.price %}{% set disc_ns.n = disc_ns.n + 1 %}{% endif %}{% endfor %}
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar" id="topNav">
+    <span style="display:flex;align-items:center;gap:12px">
+    <a href="/stone" class="nav-logo" id="tmBtn" onclick="return false"
+       role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" aria-controls="tmPanel">
+        <img src="/static/img/toro-logo-96.webp?v=1" alt="TORO STORE" class="nav-logo-img" width="44" height="44" decoding="async">
+        <span class="nav-logo-tt"><span class="nav-logo-text">TORO STORE</span><span class="nav-logo-cap">Каталог</span></span>
+        <svg class="tm-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true"><path d="M4.6 9.4 12 15.2l7.4-5.8"/></svg>
+    </a>
+    </span>
+    <ul class="nav-links">
+        {% if is_admin %}
+        <li class="nav-adm-item"><a href="#" onclick="openAdminPanel();return false" aria-label="Админ-панель" title="Админ-панель"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a></li>
+        {% endif %}
+        <li class="nav-cat-item"><a href="#" id="navCatBtn" aria-label="Каталог" title="Каталог"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3.4 3.4h7.2v7.2H3.4ZM13.4 3.4h7.2v7.2h-7.2ZM3.4 13.4h7.2v7.2H3.4ZM13.4 13.4h7.2v7.2h-7.2Z"/></svg><span class="navl-t">Каталог</span></a></li>
+        <li><a href="#" onclick="showArchive(this);return false" style="color:#e3ddcb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-2px;margin-right:6px"><path d="M5.6 7.6H18.4L20.6 9.8V17.8L18.4 20.0H5.6L3.4 17.8V9.8ZM2.6 4.4h18.8v3.2H2.6ZM9.6 12.6h4.8"/></svg>Архив</a></li>
+        <li><a href="#" id="discountNavBtn" onclick="showDiscounts(this);return false" aria-label="Скидки" title="Скидки" style="color:#f87171"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-2px;margin-right:6px"><path d="M9.4 4.2a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 0 1 5.2 0ZM19.8 19.8a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 0 1 5.2 0ZM18.6 5.4 5.4 18.6"/></svg><span class="navl-t">Скидки</span><span class="disc-nav-badge">{{ disc_ns.n }}</span></a></li>
+        <li><a href="#" id="cartNavBtn" onclick="openCart();return false" aria-label="Корзина" title="Корзина" style="color:#e3ddcb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style=""><path d="M2.4 4.4h3.4l2.4 10.2M6.5 7.4h14.7l-1.8 7.2H8.2ZM8.4 17.4h2.2v2.2H8.4ZM16.2 17.4h2.2v2.2h-2.2Z"/></svg><span class="navl-t">Корзина</span><span id="cartNavBadge" class="cart-badge">0</span></a></li>
+        {# Дроп скрыт 07.10.2026 по просьбе владельца #}
+        
+        
+    </ul>
+    <div class="nav-actions">
+        <a href="https://t.me/storetoro_otzivi"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-2px;margin-right:6px"><path d="M5.2 3.6H18.8L21.4 6.2V14.0L18.8 16.6H5.2L2.6 14.0V6.2ZM8.4 16.6l.5 4.2 3.4-4.2M12 6.6 13.2 9l2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9L10.8 9Z"/></svg>Ваши отзывы</a>
+        <span class="nav-promo-wrap">
+            <a href="https://t.me/storetoro" class="nav-promo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-2px;margin-right:6px"><path d="M21 4.6 2.8 11.4l5.4 1.7 1.8 5.5 2.6-3.4 5.2 3.7ZM21 4.6 8.2 13.1l1.8 5.5"/></svg>НАША ГРУППА TG</a>
+        </span>
+        <a href="https://t.me/denayme" class="nav-cta"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-2px;margin-right:6px"><path d="M5.2 4.6H18.8L21.400000000000002 7.199999999999999V14.4L18.8 17.0H5.2L2.6 14.4V7.199999999999999ZM7.6 17l.6 4.4 3.6-4.4M8.2 11h.1M12 11h.1M15.8 11h.1"/></svg>Поддержка</a>
+        {% if is_webapp %}
+        <button class="fs-toggle" onclick="toggleFullscreen()" id="fsTogglePc" title="Полноэкранный режим">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style=""><path d="M4 9.6V4h5.6M20 9.6V4h-5.6M4 14.4V20h5.6M20 14.4V20h-5.6"/></svg>
+        </button>
+        {% endif %}
+    </div>
+</nav>
+<script>
+/* 15.11.2026: нативная шапка мини-аппы (название + кнопки Telegram) под цвет нашего фона.
+   app.js ставит setHeaderColor('#141614') при инициализации; здесь дублируем и повторяем
+   при смене темы — Telegram в этот момент перекрашивает шапку сам. */
+(function(){
+  var C = '#141614';
+  function paint(){
+    var t = window.Telegram && window.Telegram.WebApp;
+    if (!t) return;
+    try { if (t.setHeaderColor) t.setHeaderColor(C); } catch(e) {}
+    try { if (t.setBackgroundColor) t.setBackgroundColor(C); } catch(e) {}
+  }
+  function hook(){
+    var t = window.Telegram && window.Telegram.WebApp;
+    if (t && t.onEvent && !hook._b) { hook._b = 1; try { t.onEvent('themeChanged', paint); } catch(e) {} }
+  }
+  paint(); hook();
+  setTimeout(function(){ paint(); hook(); }, 400);
+  setTimeout(function(){ paint(); hook(); }, 1500);
+})();
+</script>
+
+<!-- ===== МЕНЮ КАТАЛОГА: выезжает из кнопки TORO STORE =====
+     Уровень 1 — бренд (Stone Island / C.P. Company), уровень 2 — категории выбранного бренда.
+     Числа считаются по активным товарам: бренд определяется по тексту карточки (StoneProduct.brand). -->
+{% set si_items = products|selectattr('brand','equalto','si')|list %}
+{% set cp_items = products|selectattr('brand','equalto','cp')|list %}
+<div class="tm-panel" id="tmPanel" role="menu" aria-label="Каталог">
+    <div class="modal-swipe-hint tm-swipe-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+    <div class="tm-dash"></div>
+    <div class="tm-track">
+        <div class="tm-view tm-view-brands">
+            <div class="tm-head"><span class="tm-kicker">Каталог · бренд</span></div>
+            <button class="tm-brand tm-all" data-brand="all" onclick="tmAll()">
+                <span class="tm-mark tm-mark-grid"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M5.0 3.2H8.6L10.4 5.0V8.6L8.6 10.4H5.0L3.2 8.6V5.0ZM15.4 3.2H19.0L20.8 5.0V8.6L19.0 10.4H15.4L13.6 8.6V5.0ZM5.0 13.6H8.6L10.4 15.4V19.0L8.6 20.8H5.0L3.2 19.0V15.4ZM15.4 13.6H19.0L20.8 15.4V19.0L19.0 20.8H15.4L13.6 19.0V15.4Z"/></svg></span>
+                <span class="tm-brand-name">Все</span>
+                <span class="tm-n">{{ products|length }}</span>
+                <svg class="tm-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true" style="visibility:hidden"><path d="M9.4 4.6 15.2 12l-5.8 7.4"/></svg>
+            </button>
+            <button class="tm-brand" data-brand="si" onclick="tmBrand('si')">
+                <span class="tm-mark"><img src="/static/img/brand-stone-island.png?v=20261115a" alt="Stone Island" height="48" decoding="async"></span>
+                <span class="tm-brand-name">Stone Island</span>
+                <span class="tm-n">{{ si_items|length }}</span>
+                <svg class="tm-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true"><path d="M9.4 4.6 15.2 12l-5.8 7.4"/></svg>
+            </button>
+            <button class="tm-brand" data-brand="cp" onclick="tmBrand('cp')">
+                <span class="tm-mark"><img src="/static/img/brand-cp-company.png?v=20261115a" alt="C.P. Company" height="48" decoding="async"></span>
+                <span class="tm-brand-name">C.P. Company</span>
+                <span class="tm-n">{{ cp_items|length }}</span>
+                <svg class="tm-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true"><path d="M9.4 4.6 15.2 12l-5.8 7.4"/></svg>
+            </button>
+        </div>
+        <div class="tm-view tm-view-cats">
+            <div class="tm-head"><button class="tm-back" onclick="tmBack()" aria-label="Назад"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M14.6 4.6 8.8 12l5.8 7.4"/></svg></button><span class="tm-kicker" id="tmBrandLabel">Бренд</span></div>
+            <button class="tm-cat" data-cat="all" data-n-si="{{ si_items|length }}" data-n-cp="{{ cp_items|length }}" onclick="tmCat('all',this)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-2px;margin-right:6px"><path d="M5.0 3.2H8.6L10.4 5.0V8.6L8.6 10.4H5.0L3.2 8.6V5.0ZM15.4 3.2H19.0L20.8 5.0V8.6L19.0 10.4H15.4L13.6 8.6V5.0ZM5.0 13.6H8.6L10.4 15.4V19.0L8.6 20.8H5.0L3.2 19.0V15.4ZM15.4 13.6H19.0L20.8 15.4V19.0L19.0 20.8H15.4L13.6 19.0V15.4Z"/></svg><span>Все</span><span class="tm-n">0</span></button>
+            <button class="tm-cat" data-cat="jackets" data-n-si="{{ si_items|selectattr('category','equalto','jackets')|list|length }}" data-n-cp="{{ cp_items|selectattr('category','equalto','jackets')|list|length }}" onclick="tmCat('jackets',this)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-3px;margin-right:6px"><path d="M9.2 5.7H14.8M9.2 5.7V6.8M14.8 5.7V6.8M9.2 6.8L6.6 8.5V17.5L8.2 19.5H15.8L17.4 17.5V8.5L14.8 6.8ZM7 8.5L3.5 10.6V15.7L7 17.7M17 8.5L20.5 10.6V15.7L17 17.7"/><path d="M9.9 8L12 10.9M14.1 8L12 10.9M12 11.3V18.9" stroke-width="0.75"/></svg><span>Куртки / пальто</span><span class="tm-n">0</span></button>
+            <button class="tm-cat" data-cat="hoodies" data-n-si="{{ si_items|selectattr('category','equalto','hoodies')|list|length }}" data-n-cp="{{ cp_items|selectattr('category','equalto','hoodies')|list|length }}" onclick="tmCat('hoodies',this)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-3px;margin-right:6px"><path d="M9.6 7.5V5L10.6 2.9H13.4L14.4 5V7.5M9.6 7.5L6.6 8.5V17.5L8.2 19.5H15.8L17.4 17.5V8.5L14.4 7.5ZM7 8.5L3.5 10.6V15.7L7 17.7M17 8.5L20.5 10.6V15.7L17 17.7"/><path d="M11 9V11.4M13 9V11.4M9.4 14H14.6V16.7H9.4Z" stroke-width="0.75"/></svg><span>Худи / zip худи</span><span class="tm-n">0</span></button>
+            <button class="tm-cat" data-cat="sweaters" data-n-si="{{ si_items|selectattr('category','equalto','sweaters')|list|length }}" data-n-cp="{{ cp_items|selectattr('category','equalto','sweaters')|list|length }}" onclick="tmCat('sweaters',this)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-3px;margin-right:6px"><path d="M8.7 6.7L10.4 9.3H13.6L15.3 6.7M8.7 6.7L6.6 8.5V17.5L8.2 19.5H15.8L17.4 17.5V8.5L15.3 6.7ZM6.9 17.4H17.1M7 8.5L3.5 10.6V15.7L7 17.7M17 8.5L20.5 10.6V15.7L17 17.7"/><path d="M8.6 17.9V19.1M10.6 17.9V19.1M12.6 17.9V19.1M14.6 17.9V19.1M4.1 15.1L6.4 16.5M19.9 15.1L17.6 16.5" stroke-width="0.75"/></svg><span>Свитера</span><span class="tm-n">0</span></button>
+            <button class="tm-cat" data-cat="polos" data-n-si="{{ si_items|selectattr('category','equalto','polos')|list|length }}" data-n-cp="{{ cp_items|selectattr('category','equalto','polos')|list|length }}" onclick="tmCat('polos',this)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-3px;margin-right:6px"><path d="M9.3 5.6 7.7 4.8 3.6 7.2 5.4 11 7.5 10M14.7 5.6 16.3 4.8 20.4 7.2 18.6 11 16.5 10M9.3 5.6c.7 1.5 1.6 2.2 2.7 2.2s2-.7 2.7-2.2M7.5 10v8.8h9V10"/><path d="M12 7.9v3.9M10.8 9.6h2.4" stroke-width="0.75"/></svg><span>Поло / футболки</span><span class="tm-n">0</span></button>
+            <button class="tm-cat" data-cat="pants" data-n-si="{{ si_items|selectattr('category','equalto','pants')|list|length }}" data-n-cp="{{ cp_items|selectattr('category','equalto','pants')|list|length }}" onclick="tmCat('pants',this)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-2px;margin-right:6px"><path d="M7.2 3.6h9.6l1.4 16.8h-4.4L12 11.6l-1.8 8.8H5.8ZM7.2 3.6h9.6M7.2 7.4h9.6"/></svg><span>Штаны / шорты</span><span class="tm-n">0</span></button>
+            <button class="tm-cat" data-cat="accessories" data-n-si="{{ si_items|selectattr('category','equalto','accessories')|list|length }}" data-n-cp="{{ cp_items|selectattr('category','equalto','accessories')|list|length }}" onclick="tmCat('accessories',this)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-2px;margin-right:6px"><path d="M4.6 14.6c0-4.2 3.3-7 7.4-7s7.4 2.8 7.4 7v1.4H4.6ZM2.8 16h18.4v1.6H2.8ZM12 7.6v7"/></svg><span>Аксессуары</span><span class="tm-n">0</span></button>
+        </div>
+    </div>
+    <div class="tm-foot">
+        {% if is_admin %}
+        <a href="#" onclick="document.documentElement.classList.remove('tm-open');openAdminPanel();return false" aria-label="Админ-панель"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Админка</span></a>
+        {% endif %}
+        <a href="https://t.me/storetoro_otzivi"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M5.2 3.6H18.8L21.4 6.2V14.0L18.8 16.6H5.2L2.6 14.0V6.2ZM8.4 16.6l.5 4.2 3.4-4.2M12 6.6 13.2 9l2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9L10.8 9Z"/></svg><span>Отзывы</span></a>
+        <a href="https://t.me/storetoro"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M21 4.6 2.8 11.4l5.4 1.7 1.8 5.5 2.6-3.4 5.2 3.7ZM21 4.6 8.2 13.1l1.8 5.5"/></svg><span>Группа</span></a>
+        <a href="https://t.me/denayme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M5.2 4.6H18.8L21.4 7.2V14.4L18.8 17.0H5.2L2.6 14.4V7.2ZM7.6 17l.6 4.4 3.6-4.4M8.2 11h.1M12 11h.1M15.8 11h.1"/></svg><span>Помощь</span></a>
+    </div>
+</div>
+
+{% if is_webapp %}
+<button class="fs-toggle" onclick="toggleFullscreen()" id="fsToggle" title="Полноэкранный режим">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style=""><path d="M4 9.6V4h5.6M20 9.6V4h-5.6M4 14.4V20h5.6M20 14.4V20h-5.6"/></svg>
+</button>
+<div class="fs-hint" id="fsHint">&#8593;</div>
+{% endif %}
+{% if is_webapp %}
+<script>
+/* Полноэкранный режим мини-аппы: раньше при входе уходили на основную страницу сайта,
+   а владельцу нужна та же мини-аппа — теперь просто разворачиваемся и остаёмся здесь. */
+</script>
+{% endif %}
+
+<!-- ===== ADMIN MENU (FAB opens full-screen panel) ===== -->
+<button class="admin-fab" id="adminFab" onclick="toggleAdminMenu()" aria-label="Админ-панель" title="Админ-панель">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span class="admin-fab-label">Админ</span>
+</button>
+<!-- ===== CATALOG ===== -->
+<div class="cat-bottom">
+<section class="section" id="catalog">
+    <div class="section-header">
+        <p style="color:rgba(237,232,220,.8);font-size:12px;letter-spacing:1.5px;margin-top:0;text-transform:uppercase;white-space:normal;word-wrap:break-word">Реселл Stone Island · Оригинал · <span style="white-space:nowrap"><span onclick="document.getElementById('adminLoginOverlay').classList.add('show');document.getElementById('adminPwd').focus()" style="cursor:default">Санкт</span>-Петербург</span></p>
+        <div class="line"></div>
+        <div class="section-count">{{ products|length }} ТОВАРОВ</div>
+    </div>
+    <div class="size-filter" id="sizeFilter"></div>
+    <div class="grid">
+        {% for p in products %}
+        {% set imgs = p.images_list %}
+        <div class="card{{ p.accent_class }}"{% if p.accent %} style="{{ p.accent_style }}"{% endif %} onclick="openProduct('{{ p.avito_id }}')" tabindex="0" role="button" aria-label="Открыть товар {{ loop.index }}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProduct('{{ p.avito_id }}')}" data-cat="{{ p.category }}" data-brand="{{ p.brand }}" data-size="{{ p.size }}" data-disc="{% if p.old_price and p.old_price > p.price %}1{% else %}0{% endif %}" id="card-{{ p.avito_id }}">
+            {% set is_new = p.created_at and (now - p.created_at).days < 14 %}
+            {% set has_disc = p.old_price and p.old_price > p.price %}
+            <!-- Бейджи одной строкой: слева состояние, справа NEW + скидка + сердце -->
+            <div class="card-top">
+                {% if p.condition %}<div class="card-cond">состояние {{ p.condition }}</div>{% else %}<span class="card-top-gap"></span>{% endif %}
+                <div class="card-top-right">
+                    {% if is_new %}<span class="new-badge">NEW</span>{% endif %}
+                    {% if has_disc %}<div class="discount-sticker" data-discount-ends="{{ p.discount_ends_at.isoformat() if p.discount_ends_at else "" }}">-{{ ((1 - p.price / p.old_price) * 100) | round | int }}%{% if p.discount_ends_at and p.discount_ends_at > now %}<span class="discount-timer"></span>{% endif %}</div>{% endif %}
+                </div>
+            </div>
+            {% if imgs and imgs|length > 0 %}
+            <div class="card-img-wrap">
+                <div class="card-cover"></div>
+                <img class="card-img" {% if loop.index <= 4 %}fetchpriority="high"{% else %}fetchpriority="low"{% endif %} src="{{ imgs[0] }}"{% if '/stone/media/' in imgs[0] %} srcset="{{ imgs[0] }}480 480w, {{ imgs[0] }}600 600w, {{ imgs[0] }} 800w" sizes="(max-width:900px) 75vw, 240px"{% endif %} width="480" height="600" alt="{{ p.title }}" {% if loop.index <= 4 %}loading="eager"{% else %}loading="lazy"{% endif %} decoding="async" onerror="var d=document.createElement('div');d.className='no-img';d.textContent='NO PHOTO';this.replaceWith(d)">
+                <div class="card-price-tag">{% if p.old_price and p.old_price > p.price %}<span class="old-price">{{ p.old_price }} ₽</span>{% endif %}{{ p.price_string }}</div>
+            </div>
+            {% else %}
+            <div class="no-img" style="position:relative">NO PHOTO
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <div class="card-title">#{{ loop.index }} {{ p.title }}</div>
+                <div class="card-meta">
+                    {% if p.color %}<span class="meta-tag">{{ p.color }}</span>{% endif %}
+                    {% if p.size %}<span class="meta-tag">{{ p.size }}</span>{% endif %}
+                    {% if p.season %}<span class="meta-tag">{{ p.season }}</span>{% endif %}
+                    {% if p.condition %}{% set cv = p.condition.split('/')[0]|float if '/' in (p.condition or '') else 0 %}{% set cbg = 'rgba(74,222,128,.1)' if cv >= 9 else 'rgba(96,165,250,.1)' if cv >= 8 else 'rgba(251,191,36,.1)' if cv >= 7 else 'rgba(200,60,60,.12)' %}{% set cc = '#4ade80' if cv >= 9 else '#60a5fa' if cv >= 8 else '#fbbf24' if cv >= 7 else '#f87171' %}<span class="meta-tag" style="background:{{ cbg }};color:{{ cc }}">{{ p.condition }}</span>{% endif %}
+                    {% if p.art %}<span class="art-line"><span class="meta-tag art">ART {{ p.art }}</span></span>{% endif %}
+                    {% if p.defects %}<span class="meta-tag" style="background:rgba(200,60,60,.12);color:#f87171"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="flex:0 0 auto;vertical-align:-1px;margin-right:3px"><path d="M12 3.2 22 20.4H2Z"/><path d="M12 9.2v5.2M12 17.4h.01"/></svg>{{ p.defects }}</span>{% endif %}
+                </div>
+                <div class="card-stats">
+                    <span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="flex:0 0 auto"><path d="M2.2 12s3.6-6 9.8-6 9.8 6 9.8 6-3.6 6-9.8 6-9.8-6-9.8-6Z"/><circle cx="12" cy="12" r="2.6"/></svg> {{ p.views or 0 }}</span>
+                    <span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="flex:0 0 auto"><path d="M12 20.4 4.2 12.8a4.8 4.8 0 0 1 6.8-6.8l1 1 1-1a4.8 4.8 0 1 1 6.8 6.8Z"/></svg> {{ p.favs or 0 }}</span>
+                </div>
+                <button class="fav-btn fav-btn-corner" type="button" onclick="event.stopPropagation();toggleFav('{{ p.avito_id }}',this)" data-id="{{ p.avito_id }}" aria-label="В корзину" title="В корзину"><svg class="fv-plus" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M2.4 4.4h3.4l2.4 10.2M6.5 7.4h14.7l-1.8 7.2H8.2ZM8.4 17.4h2.2v2.2H8.4ZM16.2 17.4h2.2v2.2h-2.2Z"/></svg><svg class="fv-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 6.5"/></svg></button>
+            </div>
+            {% if is_admin %}
+            <div class="card-admin" id="admin-{{ p.avito_id }}">
+            <button class="btn-pst" onclick="event.stopPropagation();postToChannel('{{ p.avito_id }}', this)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-2px;margin-right:6px"><path d="M21 4.6 2.8 11.4l5.4 1.7 1.8 5.5 2.6-3.4 5.2 3.7ZM21 4.6 8.2 13.1l1.8 5.5"/></svg>Пост</button>
+            <button class="btn-edt" onclick="event.stopPropagation();openEditModal('{{ p.avito_id }}')"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-2px;margin-right:6px"><path d="M4 20h3.6L20 7.6 16.4 4 4 16.4ZM14.4 6 18 9.6"/></svg>Изменить</button>
+            <button class="btn-arc" onclick="event.stopPropagation();archiveProduct('{{ p.avito_id }}')"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-2px;margin-right:6px"><path d="M5.6 7.6H18.4L20.6 9.8V17.8L18.4 20.0H5.6L3.4 17.8V9.8ZM2.6 4.4h18.8v3.2H2.6ZM9.6 12.6h4.8"/></svg>Архив</button>
+            <button class="btn-rsv" onclick="event.stopPropagation();reserveProduct('{{ p.avito_id }}')"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-2px;margin-right:6px"><path d="M6.4 3L17.6 3L21 6.4L21 17.6L17.6 21L6.4 21L3 17.6L3 6.4ZM12 6.6V12l3.6 2.4"/></svg>Бронь</button>
+            <button class="btn-del" onclick="event.stopPropagation();deleteProduct('{{ p.avito_id }}')"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-2px;margin-right:6px"><path d="M4.6 7.4h14.8M6.8 7.4 8 20.4h8l1.2-13M9.6 7.4V4.6h4.8v2.8M10.6 10.8v6.4M13.4 10.8v6.4"/></svg>Удалить</button>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+    <a href="https://snbld.ru/" target="_blank" rel="noopener" style="font-family:var(--font-mono);font-size:13px;letter-spacing:3px;color:var(--gold);text-decoration:none;text-transform:uppercase;transition:color .2s" onmouseenter="this.style.color='var(--text)'" onmouseleave="this.style.color='var(--gold)'">created by snbld</a>
+    <p style="margin-top:12px;color:var(--text-muted);font-size:11px"><a href="/privacy" style="color:var(--text-dim);text-decoration:none">Политика конфиденциальности</a></p>
+    <p style="margin-top:4px;color:var(--text-muted);font-size:12px">&copy; 2026 TORO STORE</p>
+</footer>
+
+<!-- Песок занимает нижние 40% экрана: липкий слой у нижней кромки (скролл его не двигает),
+     верхняя часть гасится маской — это и есть градиент перехода в фон сайта. -->
+<div class="cat-sand" aria-hidden="true"></div>
+</div><!-- /cat-bottom -->
+
+
+
+{% if chat_enabled %}
+<!-- Плавающая кнопка возврата в чат (если клиент закрыл панель) -->
+<button id="reopenChatBtn" class="reopen-chat-btn" style="display:none" onclick="reopenChat()" aria-label="Открыть чат">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+    <span id="chatBadge" class="chat-badge" style="display:none">0</span>
+</button>
+{% endif %}
+
+{# Нижнее меню категорий убрано 07.10.2026 по просьбе владельца #}
+{# ПИЛЮЛЯ «Все/Архив» (id=mobilePill) убрана 07.10.2026 по выбору юзера: Архив и Избранное
+   переехали в шапку к кнопке TORO STORE, «Все» осталось первой строкой меню категорий.
+   Разметка пилюли целиком (вместе с пометкой про кнопку Дроп внутри неё) лежит в бэкапе
+   /app/backups/20261007_0905_navgroup_navgroup/template_stone_catalog.html — оттуда и вернуть. #}
+
+<!-- ===== MODAL ===== -->
+<div class="modal-overlay" id="modalOverlay">
+     <div class="modal-glass" id="modalGlass" onclick="event.stopPropagation()">
+        <div class="toro-topline"></div>
+        <div class="modal-backface"></div>
+        <div class="modal-handle"></div>
+        <button class="modal-close" onclick="closeModal()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M5 7.1 7.1 5 19 16.9 16.9 19ZM16.9 5 19 7.1 7.1 19 5 16.9Z"/></svg></button>
+        <div class="modal-gallery-wrap" style="position:relative;flex-shrink:0">
+            <div class="modal-swipe-hint">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+            </div>
+            <div class="modal-swipe-hint-right">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+            </div>
+            <button class="modal-gallery-nav prev" onclick="navGallery(-1)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style=""><path d="M14.6 4.6 8.8 12l5.8 7.4"/></svg></button>
+            <button class="modal-gallery-nav next" onclick="navGallery(1)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style=""><path d="M9.4 4.6 15.2 12l-5.8 7.4"/></svg></button>
+            <div class="modal-gallery" id="modalGallery"></div>
+        </div>
+        <div class="modal-dots" id="modalDots"></div>
+        <div class="modal-info">
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <div class="modal-price" id="modalPrice"></div>
+            <div class="modal-meta" id="modalMeta"></div>
+            <div id="modalDefectTag" style="padding:2px 0 4px;font-size:11px;font-family:var(--font-mono)"></div>
+            <div id="modalDefectStrip" style="padding:0"></div>
+            <div class="modal-acc" id="modalDescAcc" style="display:none">
+                <button class="modal-acc-head" type="button" onclick="this.parentElement.classList.toggle('open')">
+                    <span class="modal-acc-title">Описание</span>
+                    <span class="modal-acc-icon"></span>
+                </button>
+                <div class="modal-acc-body">
+                    <div class="modal-acc-inner">
+                        <div class="modal-desc" id="modalDesc"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+            <a class="modal-avito" id="modalAvito" href="#" target="_blank" rel="noopener noreferrer">СМОТРЕТЬ НА АВИТО</a>
+            <button class="modal-avito modal-cart-plus" id="modalCartBtn" type="button" onclick="toggleCartCurrent()" aria-label="Добавить в корзину" title="Добавить в корзину"><svg class="mc-plus" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M2.4 4.4h3.4l2.4 10.2M6.5 7.4h14.7l-1.8 7.2H8.2ZM8.4 17.4h2.2v2.2H8.4ZM16.2 17.4h2.2v2.2h-2.2Z"/></svg><svg class="mc-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 6.5"/></svg></button>
+            <button class="modal-avito" onclick="shareProduct()" style="margin-left:8px;background:rgba(30,32,29,0.85);border:1px solid rgba(207,199,180,0.2);border-bottom:1px solid rgba(207,199,180,0.4);color:var(--gold);transition:all .3s ease" onmouseenter="this.style.background='rgba(38,40,36,0.9)';this.style.borderColor='rgba(207,199,180,0.4)';this.style.borderBottomColor='rgba(207,199,180,0.6)';this.style.transform='translateY(-1px)'" onmouseleave="this.style.background='rgba(30,32,29,0.85)';this.style.borderColor='rgba(207,199,180,0.2)';this.style.borderBottomColor='rgba(207,199,180,0.4)';this.style.transform=''"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-2px;margin-right:6px"><path d="M14.6 4.2 20.6 8.8l-6 4.6v-3.4c-4.6 0-7.6 1.7-9.6 5.6.4-5.8 3.4-9.2 9.6-9.2Z"/></svg>ПОДЕЛИТЬСЯ</button>
+            <button class="modal-avito" id="modalMeasureBtn" onclick="openMeasure()" style="margin-left:8px;background:rgba(30,32,29,0.85);border:1px solid rgba(207,199,180,0.2);border-bottom:1px solid rgba(207,199,180,0.4);color:var(--gold);transition:all .3s ease;display:none" onmouseenter="this.style.background='rgba(38,40,36,0.9)';this.style.borderColor='rgba(207,199,180,0.4)';this.style.borderBottomColor='rgba(207,199,180,0.6)';this.style.transform='translateY(-1px)'" onmouseleave="this.style.background='rgba(30,32,29,0.85)';this.style.borderColor='rgba(207,199,180,0.2)';this.style.borderBottomColor='rgba(207,199,180,0.4)';this.style.transform=''"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-2px;margin-right:6px"><path d="M3.2 15.4 15.4 3.2l5.4 5.4L8.6 20.8ZM7.4 11.2l1.9 1.9M10.3 8.3l1.9 1.9M13.2 5.4l1.9 1.9"/></svg>ЗАМЕРЫ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MEASUREMENT OVERLAY ===== -->
+<div class="modal-overlay" id="measureOverlay" onclick="if(event.target===this)closeMeasure()">
+    <div class="modal-glass" id="measureGlass" style="max-width:560px;max-height:94vh;background:rgba(18,20,18,0.98)" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="closeMeasure()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M5 7.1 7.1 5 19 16.9 16.9 19ZM16.9 5 19 7.1 7.1 19 5 16.9Z"/></svg></button>
+        <div class="modal-info" style="padding:14px 16px">
+            <h2 style="font-size:13px;color:var(--gold);margin-bottom:2px;letter-spacing:2px;text-transform:uppercase"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M3.2 15.4 15.4 3.2l5.4 5.4L8.6 20.8ZM7.4 11.2l1.9 1.9M10.3 8.3l1.9 1.9M13.2 5.4l1.9 1.9"/></svg>Замеры</h2>
+            <div id="measureTitle" style="font-size:11px;color:var(--text-dim);margin-bottom:10px"></div>
+            <div id="measureStage" style="position:relative;background:#101210;border:1px solid rgba(191,183,164,0.12);display:flex;align-items:center;justify-content:center;min-height:200px;overflow:hidden"></div>
+            <div id="measureLegend" style="margin-top:10px;font-size:11px;color:var(--text-dim);line-height:1.7"></div>
+        </div>
+    </div>
+</div>
+
+{% if is_admin %}
+<!-- Что продалось за месяц — открывается кликом по столбику в статистике -->
+<div class="modal-overlay" id="monthSoldOverlay" onclick="if(event.target===this)closeMonthSold()">
+    <div class="modal-glass" id="monthSoldGlass" style="max-width:520px;max-height:88vh;background:rgba(18,20,18,0.98)" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="closeMonthSold()" aria-label="Закрыть"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M5 7.1 7.1 5 19 16.9 16.9 19ZM16.9 5 19 7.1 7.1 19 5 16.9Z"/></svg></button>
+        <div class="modal-info" style="padding:14px 16px;display:flex;flex-direction:column;min-height:0">
+            <h2 style="font-size:13px;color:var(--gold);margin-bottom:2px;letter-spacing:2px;text-transform:uppercase">Проданное за месяц</h2>
+            <div id="monthSoldTitle" style="font-size:11px;color:var(--text-dim);margin-bottom:10px"></div>
+            <div id="monthSoldList" style="overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch"></div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if chat_enabled %}
+<!-- CHAT PANEL -->
+<div class="chat-panel" id="chatPanel">
+    <div class="chat-panel-glass">
+        <div class="chat-panel-header">
+            <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>ЧАТ С ПРОДАВЦОМ</span>
+            <div class="chat-panel-header-actions">
+                <button class="chat-new-btn" onclick="newChat()" title="Начать новый чат" aria-label="Новый чат">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                </button>
+                <a class="chat-support-btn" href="https://web.telegram.org/a/#0" target="_blank" rel="noopener noreferrer">Поддержка</a>
+                <button class="chat-panel-close" onclick="closeChatPanel()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style=""><path d="M6.4 3L17.6 3L21 6.4L21 17.6L17.6 21L6.4 21L3 17.6L3 6.4ZM8.8 8.8l6.4 6.4M15.2 8.8l-6.4 6.4"/></svg></button>
+            </div>
+        </div>
+        <div class="chat-panel-msgs" id="chatPanelMsgs"></div>
+        <div class="chat-panel-input">
+            <div style="display:flex;gap:6px;flex-direction:column;flex:1">
+                <div style="display:flex;gap:6px">
+                    <input id="chatPName" placeholder="Имя" class="chat-pname">
+                    <input id="chatPTG" placeholder="@telegram" class="chat-pname" style="flex:1">
+                </div>
+                <div style="display:flex;gap:6px">
+                    <textarea id="chatPMsg" placeholder="Сообщение..." class="chat-pmsg" rows="1"></textarea>
+                    <button onclick="sendChatP()" class="chat-psend">▶</button>
+                </div>
+            </div>
+    </div>
+</div>
+</div>
+
+<!-- BUY CHOICE OVERLAY: blur + выбор (Telegram or Соня на сайте) -->
+<div class="buy-choice-overlay" id="buyChoiceOverlay">
+    <div class="buy-choice-box">
+        <div class="buy-choice-close" onclick="buyCloseChoice()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style=""><path d="M6.4 3L17.6 3L21 6.4L21 17.6L17.6 21L6.4 21L3 17.6L3 6.4ZM8.8 8.8l6.4 6.4M15.2 8.8l-6.4 6.4"/></svg></div>
+        <div class="buy-choice-title">Как оформить покупку?</div>
+        <div class="buy-choice-desc">Выберите, куда отправить заявку. Продавец напишет и согласует заказ.</div>
+        <div class="buy-choice-actions">
+            <button class="buy-choice-btn tg" onclick="buyGoTelegram()">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="bch-ico"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                <span><b>Отправить в Telegram</b><br><small>Откроется чат магазина</small></span>
+            </button>
+            <button class="buy-choice-btn site" onclick="buyContinueSite()">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="bch-ico"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span><b>Спросить Соню на сайте</b><br><small>Подберёт вещь и оформит заказ</small></span>
+            </button>
+        </div>
+        <div class="buy-choice-note">Соня, ИИ-менеджер TORO STORE. Подберёт модель и размер, ответит по оплате и доставке.</div>
+    </div>
+</div>
+{% endif %}
+
+<style id="cartCss">
+#cartNavBtn,#discountNavBtn{position:relative!important}
+.cart-badge{position:absolute;top:auto;right:1px;bottom:1px;min-width:15px;height:15px;padding:0 3px;border-radius:0;clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,0 100%);background:#b93a2d;color:#fff;font:700 9px/15px var(--font-mono);text-align:center;box-sizing:border-box;pointer-events:none;display:none}
+#discountNavBtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:3px!important}
+#discountNavBtn svg{width:16px!important;height:16px!important;margin:0!important;position:static!important}
+.disc-nav-badge{display:inline-block;min-width:0;height:auto;padding:0;background:transparent;color:#f87171;font:700 11px/1 var(--font-mono);text-align:center;box-sizing:border-box;pointer-events:none}
+@media (min-width:1421px) and (pointer:fine){
+  #discountNavBtn{gap:4px!important}
+  #discountNavBtn svg{width:22px!important;height:22px!important;transform:none!important}
+  #discountNavBtn .navl-t{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(.92)!important;pointer-events:none}
+  #discountNavBtn:hover svg,#discountNavBtn:focus-visible svg{opacity:0!important;transform:scale(.45) rotate(-90deg)!important}
+  #discountNavBtn:hover .navl-t,#discountNavBtn:focus-visible .navl-t{opacity:1!important;transform:translate(-50%,-50%) scale(1)!important}
+  #discountNavBtn:hover .disc-nav-badge,#discountNavBtn:focus-visible .disc-nav-badge{display:none!important}
+}
+.fav-btn.active{color:var(--gold)!important}
+.fav-btn.active svg{fill:none!important;filter:drop-shadow(0 0 6px rgba(207,199,180,.4))}
+/* 15.12.2026, выбор владельца C+1: в каталоге «+» в правом нижнем углу карточки,
+   в карточке товара — квадратный «+» вместо кнопок КУПИТЬ/В КОРЗИНУ.
+   20:19 — высота «+» 44px как у соседних кнопок; плавный кроссфейд фото без пульса загрузки */
+.modal-gallery img.g-fade{display:block!important;position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;min-height:0!important;object-fit:cover!important;object-position:center 35%!important;opacity:0;transition:opacity .24s ease;z-index:4;pointer-events:none;will-change:opacity}
+.modal-gallery img.g-fade.on{opacity:1}
+/* недоступные после фильтра карточки — почти невидимые */
+.card.hidden-card{opacity:.14!important}
+/* загрузка фото: без блюра, сильное затемнение кадра + крутящийся логотип */
+.modal-gallery-load-backdrop{background:rgba(4,6,5,.9)!important}
+.modal-gallery-load-bg,.modal-gallery-load-glow{display:none!important}
+/* 20:25 — мягкое открытие/закрытие без «подпрыгивания» и зума фото */
+.modal-overlay{transition:none!important}
+/* 15.12.2026 21:05: без чёрных вспышек фона при открытии/закрытии и без чёрных заглушек карточек */
+body.modal-open .grid,body.modal-closing .grid{filter:none!important;animation:none!important;transform:none!important;opacity:1!important}
+html.imgfade .card-img{opacity:1!important;transition:none!important}
+.card-img-wrap{background:linear-gradient(145deg,#2f2c27,#22201c)!important}
+.card-img{background:transparent!important}
+.modal-glass.animate{animation:toroMobIn .2s cubic-bezier(.2,.8,.2,1) backwards!important;will-change:transform,opacity}
+.modal-glass.closing{animation:toroMobOut .18s cubic-bezier(.32,0,.67,0) forwards!important;will-change:transform,opacity;pointer-events:none}
+@keyframes toroMobIn{from{opacity:.85;transform:translate3d(0,10px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes toroMobOut{from{opacity:var(--close-o,1);transform:translate3d(0,var(--close-y,0px),0)}to{opacity:0;transform:translate3d(0,var(--close-y-to,22px),0)}}
+.modal-glass.animate #modalMainImg{animation:none!important}
+@media (prefers-reduced-motion:reduce){.modal-glass.animate,.modal-glass.closing{animation-duration:1ms!important}}
+#modalOverlay:not(.show) .modal-glass{opacity:0!important}
+#modalOverlay::before{content:"";position:absolute;inset:0;background:rgba(3,5,4,.68);opacity:var(--modal-dim,0);pointer-events:none;z-index:0;will-change:opacity}
+#modalOverlay>.modal-glass{position:relative!important;z-index:1!important}
+.card-body > .fav-btn.fav-btn-corner{position:absolute!important;top:auto!important;left:auto!important;right:10px!important;bottom:10px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;background:#151713!important;color:#e3ddcb!important;border:1px solid rgba(207,199,180,.45)!important;box-shadow:none!important;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)!important;-webkit-clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)!important;z-index:8!important}
+.card-body > .fav-btn.fav-btn-corner:before,.card-body > .fav-btn.fav-btn-corner:after{display:none!important;content:none!important}
+.card-body > .fav-btn.fav-btn-corner svg{width:20px!important;height:20px!important;position:static!important;fill:none!important;animation:none!important;filter:none!important}
+.card-body > .fav-btn.fav-btn-corner .fv-check{display:none!important}
+.card-body > .fav-btn.fav-btn-corner{transition:width .22s cubic-bezier(.2,.8,.2,1),height .22s cubic-bezier(.2,.8,.2,1),min-width .22s cubic-bezier(.2,.8,.2,1),min-height .22s cubic-bezier(.2,.8,.2,1),background .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease!important}
+.card-body > .fav-btn.fav-btn-corner.active{width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;right:9px!important;bottom:9px!important;background:rgba(34,197,94,.18)!important;color:#6ee7b7!important;border-color:rgba(74,222,128,.55)!important;filter:none!important;box-shadow:0 0 12px rgba(74,222,128,.18)!important;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%)!important}
+.card-body > .fav-btn.fav-btn-corner.active .fv-plus{display:block!important}
+.card-body > .fav-btn.fav-btn-corner.active .fv-check{display:none!important}
+.card-body > .fav-btn.fav-btn-corner.active svg{width:14px!important;height:14px!important;fill:none!important;animation:none!important;filter:none!important}
+.modal-actions{flex-wrap:nowrap!important;gap:8px!important;align-items:stretch!important}
+.modal-actions > .modal-cart-plus{flex:0 0 44px!important;width:44px!important;height:44px!important;min-height:44px!important;margin-left:0!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;background:linear-gradient(180deg,#b64a36,#8d3425)!important;border:1px solid rgba(237,232,220,.45)!important;color:#fff!important;cursor:pointer!important;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)!important}
+.modal-actions > .modal-cart-plus svg{width:22px!important;height:22px!important;display:block!important;margin:0!important;vertical-align:0!important}
+.modal-actions > .modal-cart-plus .mc-check{display:none!important}
+.modal-actions > .modal-cart-plus.in-cart{background:rgba(34,197,94,.22)!important;color:#6ee7b7!important;border-color:rgba(74,222,128,.6)!important;box-shadow:0 0 12px rgba(74,222,128,.18)!important}
+.modal-actions > .modal-cart-plus.in-cart .mc-plus{display:block!important}
+.modal-actions > .modal-cart-plus.in-cart .mc-check{display:none!important}
+.modal-actions > .modal-avito:not(.modal-cart-plus):not(#modalAvito){flex:1 1 0!important;min-width:0!important;height:44px!important;min-height:44px!important;margin-left:0!important;padding:0 6px!important;font-size:10.5px!important;letter-spacing:1px!important;white-space:nowrap!important;text-align:center!important;box-sizing:border-box!important}
+.modal-actions > .modal-avito:not(.modal-cart-plus):not(#modalAvito):not([style*="display:none"]):not([style*="display: none"]){display:flex!important;align-items:center!important;justify-content:center!important}
+.cart-overlay .cart-sheet,.cart-overlay .cart-item{border-top:1px solid rgba(207,199,180,.22)}
+/* Бейджи на карточке: один ряд, одна высота, у скидки тот же скос, что у NEW/корзины/состояния */
+.card-top{align-items:center!important}
+.card-top-right{align-items:center!important}
+.card-top .card-cond,.card-top .new-badge,.card-top .discount-sticker,.card-top .fav-btn{box-sizing:border-box!important;margin:0!important}
+.card-top .discount-sticker{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0 8px!important;line-height:1!important;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)!important;-webkit-clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)!important}
+.card-top .discount-sticker .discount-timer{display:inline!important;margin:0 0 0 4px!important;font-size:9px!important;line-height:1!important}
+@media(max-width:900px){
+  .card-top .card-cond,.card-top .new-badge,.card-top .discount-sticker{height:24px!important;min-height:24px!important;max-height:24px!important}
+  .card-top .fav-btn{height:24px!important;min-height:24px!important;max-height:24px!important}
+}
+/* Фото на карточке и в модалке — во всю ширину, без боковых полос */
+.card-img-wrap{width:100%!important;max-width:100%!important;align-self:stretch!important;margin-left:0!important;margin-right:0!important}
+.card-body{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;align-self:stretch!important;box-sizing:border-box!important}
+.card-img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center top!important}
+@media(min-width:901px){
+  .modal-gallery-wrap{width:100%!important;height:min(48vh,500px)!important;max-height:none!important;overflow:hidden!important;display:block!important}
+  .modal-gallery{width:100%!important;height:100%!important;max-width:none!important;aspect-ratio:auto!important;background:#101210!important}
+  .modal-gallery>img,#modalGallery #modalMainImg{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;object-fit:cover!important;object-position:center 35%!important;display:block!important}
+}
+@media(max-width:900px){
+  .modal-gallery-wrap{width:100%!important;overflow:visible!important}
+  .modal-gallery{width:100%!important;max-width:none!important;aspect-ratio:1/1!important;background:#101210!important}
+  .modal-gallery>img,#modalGallery #modalMainImg{width:100%!important;height:100%!important;max-height:none!important;min-height:0!important;object-fit:cover!important;object-position:center 35%!important;position:absolute!important;left:0!important;top:0!important;display:block!important}
+}
+.toast{border-radius:0!important;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)!important;-webkit-clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)!important;background:#151714f7!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid rgba(207,199,180,.22)!important;border-left:2px solid var(--gold)!important;padding:10px 24px 10px 18px!important}
+.cart-overlay{position:fixed;inset:0;z-index:700;display:flex;justify-content:flex-end;align-items:stretch;padding:56px 10px 20px;box-sizing:border-box;background:rgba(4,8,7,.72);backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.cart-overlay.show{opacity:1;pointer-events:auto}
+.cart-sheet{width:min(430px,100%);height:100%;max-height:100%;min-height:0;align-self:stretch;overflow:hidden;background:#141614;border:1px solid rgba(191,183,164,.18);display:flex;flex-direction:column;transform-origin:100% 0;transform:translate(30%,-95%) scale(.82);opacity:0;will-change:transform,opacity;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .38s cubic-bezier(.16,1,.3,1),opacity .24s ease;box-shadow:-20px 0 60px rgba(0,0,0,.45);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
+.cart-overlay.show .cart-sheet{transform:translate(0,0) scale(1);opacity:1}
+.cart-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid rgba(207,199,180,.12);flex:0 0 auto}
+.cart-title{font:600 13px var(--font-mono);letter-spacing:2px;color:var(--gold);text-transform:uppercase}
+.cart-close{width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:rgba(10,10,8,.7);border:1px solid rgba(237,232,220,.16);color:var(--text);cursor:pointer;font-size:16px;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%)}
+.cart-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:0}
+.cart-load{flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:28px 16px;color:var(--text-dim);font:400 13px var(--font-mono);text-align:center}
+.cart-list{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 16px 12px}
+.cart-item{display:flex;gap:10px;align-items:flex-start;background:#1a1d1a;border:1px solid rgba(237,232,220,.08);padding:9px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.cart-item.cart-un{opacity:.55}
+.cart-item-img{width:62px;height:78px;flex:0 0 62px;background:rgba(255,255,255,.04);overflow:hidden;cursor:pointer;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
+.cart-item-img img{width:100%;height:100%;object-fit:cover;display:block}
+.cart-item-info{flex:1;min-width:0}
+.cart-item-title{font-weight:500;font-size:13px;line-height:1.3;font-family:inherit;color:var(--text);cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cart-item-meta{font:400 11px var(--font-mono);color:var(--text-dim);margin-top:5px}
+.cart-item-un{font:400 10.5px var(--font-mono);color:#ff9d7a;margin-top:4px}
+.cart-buy-mini{margin-top:8px;min-height:34px;padding:0 14px;background:rgba(185,58,45,.3);border:1px solid rgba(185,58,45,.45);color:var(--text);font:500 11px var(--font-mono);letter-spacing:1px;text-transform:uppercase;cursor:pointer;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
+.cart-item-x{flex:0 0 30px;width:30px;height:30px;background:rgba(10,10,8,.35);border:1px solid rgba(237,232,220,.18);border-bottom:1px solid rgba(237,232,220,.35);color:var(--text-dim);cursor:pointer;font-size:13px;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
+.cart-foot{flex:0 0 auto;margin-top:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));background:#141614;border-top:1px solid rgba(207,199,180,.12);box-shadow:0 -12px 20px -16px rgba(0,0,0,.75)}
+.cart-total{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;font:400 12px var(--font-mono);color:var(--text-dim)}
+.cart-total b{font-size:18px;color:var(--gold)}
+.cart-main-btn{width:100%;min-height:46px;background:var(--accent);border:1px solid rgba(207,199,180,.35);color:#fff;font:600 12px var(--font-mono);letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.cart-main-btn:disabled{opacity:.45;cursor:default}
+.cart-link-btn{display:block;width:100%;margin-top:8px;min-height:40px;background:rgba(10,10,8,.35);border:1px solid rgba(237,232,220,.16);border-bottom:1px solid rgba(237,232,220,.32);color:var(--text-dim);font:400 11px var(--font-mono);cursor:pointer;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%)}
+.cart-second-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:8px;box-sizing:border-box;background:rgba(207,199,180,.09);border:1px solid rgba(207,199,180,.32);border-bottom:1px solid rgba(207,199,180,.55);color:var(--gold);font:500 12px var(--font-mono);letter-spacing:1.1px;text-transform:uppercase;cursor:pointer;text-decoration:none;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.cart-hint{font:400 10.5px/1.45 var(--font-mono);color:var(--text-dim);margin-top:8px}
+.cart-empty{flex:1 1 auto;overflow-y:auto;text-align:center;padding:46px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.cart-empty-ico{font-size:38px;margin-bottom:12px}
+.cart-empty-title{font:600 14px var(--font-mono);letter-spacing:1.5px;color:var(--text);text-transform:uppercase}
+.cart-empty-sub{font:400 12px/1.5 var(--font-mono);color:var(--text-dim);margin:10px auto 20px;max-width:270px}
+.cart-empty .cart-main-btn{max-width:260px;margin:0 auto}
+.cart-form{flex:1 1 auto;min-height:0;height:100%;display:flex;flex-direction:column}
+.cart-form-fields{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:4px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 16px 12px}
+.cart-form-foot{flex:0 0 auto;margin:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));background:#141614;border-top:1px solid rgba(207,199,180,.12);box-shadow:0 -12px 20px -16px rgba(0,0,0,.75);display:flex;flex-direction:column}
+.cart-form-foot .cart-status{min-height:0;margin:0 0 4px}
+.cart-form-sum{background:#1a1d1a;border:1px solid rgba(237,232,220,.08);padding:10px 12px;margin-bottom:8px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.cart-form-sum-t{font:600 12px var(--font-mono);color:var(--gold)}
+.cart-form-sum-l{font:400 11px/1.5 var(--font-mono);color:var(--text-dim);margin-top:5px}
+.cart-label{font:500 10px var(--font-mono);letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);margin-top:10px;display:block}
+.cart-req{color:#ff9d7a;margin-left:3px}
+.cart-in{width:100%;min-height:44px;margin-top:5px;padding:8px 10px;box-sizing:border-box;background:rgba(255,255,255,.03);border:1px solid rgba(207,199,180,.22);color:var(--text);font:400 13px var(--font-mono);outline:none;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%)}
+.cart-in:disabled{opacity:.45;cursor:not-allowed;background:rgba(255,255,255,.012)}
+.cart-status{min-height:18px;margin-top:10px;font:400 11.5px/1.45 var(--font-mono);color:#ff9b86}
+.cart-consent{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px 14px;background:linear-gradient(180deg,#1b1e1b,#151715);border:1px solid rgba(207,199,180,.16);border-bottom-color:rgba(207,199,180,.34);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);font:400 10.5px/1.5 var(--font-mono);color:var(--text-dim);cursor:pointer}
+.cart-consent input{-webkit-appearance:none;appearance:none;flex:0 0 18px;width:18px;height:18px;margin:1px 0 0;padding:0;background:#101210;border:1px solid rgba(207,199,180,.42);clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%);cursor:pointer;position:relative;outline:none;box-sizing:border-box}
+.cart-consent input:checked{background:var(--accent);border-color:rgba(255,100,80,.62)}
+.cart-consent input:checked:after{content:'';position:absolute;left:5px;top:2px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.cart-consent input:focus-visible{outline:1px solid var(--gold);outline-offset:2px}
+.cart-consent:has(input:checked){border-color:rgba(207,199,180,.34);background:linear-gradient(180deg,#1e211e,#171a17)}
+.cart-consent a{color:var(--gold);text-decoration:underline}
+.cart-success{text-align:center;padding:26px 6px 10px}
+.cart-success-ico{width:52px;height:52px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(74,222,128,.45);color:#4ade80;font-size:24px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.cart-success-title{font:600 15px var(--font-mono);letter-spacing:1.2px;color:var(--text);text-transform:uppercase}
+.cart-success-sub{font:400 12px/1.5 var(--font-mono);color:var(--text-dim);margin:10px 0 16px}
+.cart-success-sum{font:600 14px var(--font-mono);color:var(--gold);margin-bottom:18px}
+/* корзина: выезжает из правого верхнего угла (от кнопки в меню), с отступами и затемнённым фоном */
+body.modal-open .card,body.modal-closing .card{transform:none!important}
+body.modal-open .grid,body.modal-open .card{transition:none!important;filter:none!important;animation:none!important;opacity:1!important;transform:none!important}
+@media (max-width:768px){
+  .cart-overlay{align-items:flex-end!important;padding:12px 8px calc(12px + var(--wa-bottom, env(safe-area-inset-bottom,0px)))!important}
+  .cart-sheet{width:min(430px,100%)!important;height:78dvh!important;max-height:100%!important;min-height:0!important;align-self:flex-end!important}
+  .cart-item-img{width:66px;height:82px;flex-basis:66px}
+}
+@media (pointer:coarse),(max-width:620px){
+  .cart-overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(4,8,7,.78)}
+}
+</style>
+<div class="cart-overlay" id="cartOverlay" onclick="if(event.target===this)closeCart()">
+  <div class="cart-sheet" role="dialog" aria-modal="true" aria-label="Корзина">
+    <div class="toro-topline"></div>
+    <div class="modal-swipe-hint cart-swipe-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+    <div class="cart-head">
+      <span class="cart-title">Корзина <span id="cartHeadCount"></span></span>
+      <button class="cart-close" onclick="closeCart()" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="cart-body" id="cartBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+
+
+<!-- ===== ADMIN LOGIN MODAL ===== -->
+<div class="admin-login-overlay" id="adminLoginOverlay">
+    <div class="admin-login-box">
+        <input type="password" id="adminPwd" placeholder="" autocomplete="off">
+        <div class="inp-row">
+            <button class="btn-go" onclick="adminLogin()">Ок</button>
+            <button class="btn-cancel" onclick="closeAdminLogin()">Отмена</button>
+        </div>
+    </div>
+</div>
+
+{% if is_admin %}
+<!-- ===== ADD/EDIT PRODUCT MODAL ===== -->
+<div class="modal-overlay" id="editOverlay">
+    <div class="modal-glass" style="max-width:500px;max-height:96vh;overflow-y:auto;animation:none;background:rgba(18,20,18,0.98);" onclick="event.stopPropagation()">
+        <div class="modal-handle"></div>
+        <button class="adm-back" onclick="closeEditModal()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"><path d="M19 12H6M11 6l-6 6 6 6"/></svg><span>Назад</span></button>
+        <div class="modal-info" style="border-top:none;padding:8px 12px 12px">
+            <h2 id="editTitle" style="font-size:12px;color:var(--text-dim);margin-bottom:8px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding-left:0">НОВЫЙ ТОВАР</h2>
+            <div class="form-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                <div class="full" style="grid-column:1/-1;display:flex;gap:5px;align-items:flex-end;flex-wrap:wrap">
+                    <div style="flex:1;min-width:120px"><label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:1px;letter-spacing:1px;text-transform:uppercase">Название</label><input id="eForm-title" style="width:100%;padding:6px 8px;border:1px solid rgba(255,255,255,0.06);border-radius:5px;background:rgba(255,255,255,0.03);color:var(--text);font-size:11px;outline:none"></div>
+                    <div style="display:flex;flex-direction:column;gap:3px">
+                        <button type="button" id="aiHelpBtn" onclick="aiHelp()" disabled title="Соберёт название и описание по фото, добавленным в карточку" style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;background:rgba(207,199,180,.12);color:var(--gold);border:1px solid rgba(207,199,180,.25);border-radius:5px;font-size:8px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;cursor:pointer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg><span id="aiHelpLabel">Помощь ИИ</span></button>
+                        <span id="aiHelpHint" style="font-size:8px;color:var(--text-muted);letter-spacing:.3px;line-height:1.25;max-width:130px">Добавьте фото — кнопка разблокируется</span>
+                        <span id="aiStatus" style="font-size:8px;color:var(--gold);display:none;max-width:130px;line-height:1.25"></span>
+                        <span id="aiBar" class="ai-run-bar" style="display:none"></span>
+                    </div>
+                </div>
+                <div><label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:1px;letter-spacing:1px;text-transform:uppercase">Категория</label><select id="eForm-category" class="admin-select" onchange="updateMeasureLabels()" style="width:100%;padding:6px 8px;border:1px solid rgba(255,255,255,.06);border-radius:5px;background:rgba(255,255,255,.03);color:var(--text);font-size:11px;outline:none;cursor:pointer">
+                    <option value="">—</option><option value="jackets">Куртки / пальто</option><option value="hoodies">Худи / zip худи</option><option value="sweaters">Свитера/свит</option><option value="polos">Поло/футболки</option><option value="pants">Штаны / шорты</option><option value="accessories">Аксессуары</option>
+                </select></div>
+                <div><label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:1px;letter-spacing:1px;text-transform:uppercase">Поставка</label><select id="eForm-batch" class="admin-select" style="width:100%;padding:6px 8px;border:1px solid rgba(255,255,255,.06);border-radius:5px;background:rgba(255,255,255,.03);color:var(--text);font-size:11px;outline:none;cursor:pointer"><option value="">—</option></select></div>
+                <div><label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:1px;letter-spacing:1px;text-transform:uppercase">Цена без скидки</label><input id="eForm-price" type="number" placeholder="15000" oninput="updateDiscountPreview()" style="width:100%;padding:6px 8px;border:1px solid rgba(255,255,255,.06);border-radius:5px;background:rgba(255,255,255,.03);color:var(--text);font-size:11px;outline:none"></div>
+                <div><label style="font-size:12px;color:#b91c1c;display:block;margin-bottom:1px;letter-spacing:1px;text-transform:uppercase">Скидка ₽</label><div style="display:flex;gap:3px"><input id="eForm-old_price" type="number" placeholder="3000" oninput="updateDiscountPreview()" style="flex:1;padding:6px 8px;border:1px solid rgba(185,28,28,.15);border-radius:5px;background:rgba(255,255,255,.03);color:#f87171;font-size:11px;outline:none"><select id="eForm-discount_hours" class="admin-select" style="width:52px;padding:6px 2px;border:1px solid rgba(185,28,28,.15);border-radius:5px;background:rgba(255,255,255,.03);color:#f87171;font-size:10px;outline:none;cursor:pointer"><option value="">—</option><option value="12">12ч</option><option value="24">24ч</option><option value="48">48ч</option></select></div><div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:4px"><button type="button" onclick="setEditDiscountPct(5)" style="padding:3px 7px;background:rgba(255,255,255,.04);color:var(--text-dim);border:1px solid rgba(255,255,255,.1);border-radius:4px;cursor:pointer;font-size:9px;font-family:var(--font-mono);white-space:nowrap">5%</button><button type="button" onclick="setEditDiscountPct(10)" style="padding:3px 7px;background:rgba(255,255,255,.04);color:var(--text-dim);border:1px solid rgba(255,255,255,.1);border-radius:4px;cursor:pointer;font-size:9px;font-family:var(--font-mono);white-space:nowrap">10%</button><button type="button" onclick="setEditDiscountPct(15)" style="padding:3px 7px;background:rgba(255,255,255,.04);color:var(--text-dim);border:1px solid rgba(255,255,255,.1);border-radius:4px;cursor:pointer;font-size:9px;font-family:var(--font-mono);white-space:nowrap">15%</button><button type="button" id="eForm-discount-clear" onclick="clearEditDiscount()" style="display:none;padding:3px 7px;background:rgba(185,28,28,.16);color:#ff9d7a;border:1px solid rgba(185,28,28,.35);border-radius:4px;cursor:pointer;font-size:9px;font-family:var(--font-mono);white-space:nowrap">Убрать скидку</button></div><span id="eForm-discount-preview" style="display:block;font-size:10px;color:#4ade80;margin-top:2px"></span></div>
+                <div id="eForm-dropTimerRow" style="display:none;grid-column:1/-1"><label style="font-size:12px;color:#c084fc;display:block;margin-bottom:1px;letter-spacing:1px;text-transform:uppercase">⏰ Таймер релиза</label><input id="eForm-drop_release_at" type="datetime-local" style="width:100%;padding:6px 8px;border:1px solid rgba(147,51,234,.2);border-radius:5px;background:rgba(255,255,255,.03);color:#c084fc;font-size:11px;outline:none"></div>
+                <div><label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:1px;letter-spacing:1px;text-transform:uppercase">Размер</label><select id="eForm-size" class="admin-select" style="width:100%;padding:6px 22px 6px 8px;border:1px solid rgba(255,255,255,.06);border-radius:5px;background:rgba(255,255,255,.03);color:var(--text);font-size:11px;outline:none;cursor:pointer"><option value="">—</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>XXXL</option></select></div>
+                <div><label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:1px;letter-spacing:1px;text-transform:uppercase">Себест</label><input id="eForm-cost_price" type="number" placeholder="0" style="width:100%;padding:6px 8px;border:1px solid rgba(255,255,255,.06);border-radius:5px;background:rgba(255,255,255,.03);color:var(--text);font-size:11px;outline:none"></div>
+                <div><label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:1px;letter-spacing:1px;text-transform:uppercase">Авито ₽/мес</label><input id="eForm-avito_cost" type="number" placeholder="300" style="width:100%;padding:6px 8px;border:1px solid rgba(255,255,255,.06);border-radius:5px;background:rgba(255,255,255,.03);color:var(--text);font-size:11px;outline:none"></div>
+                <div><label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:1px;letter-spacing:1px;text-transform:uppercase">Ремонт</label><input id="eForm-repair_cost" type="number" placeholder="0" style="width:100%;padding:6px 8px;border:1px solid rgba(255,255,255,.06);border-radius:5px;background:rgba(255,255,255,.03);color:var(--text);font-size:11px;outline:none"></div>
+                <div><label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:1px;letter-spacing:1px;text-transform:uppercase">Артикул</label><input id="eForm-art" placeholder="5715..." style="width:100%;padding:6px 8px;border:1px solid rgba(255,255,255,.06);border-radius:5px;background:rgba(255,255,255,.03);color:var(--text);font-size:11px;outline:none"></div>
+                <div><label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:1px;letter-spacing:1px;text-transform:uppercase">Сезон</label><div style="display:flex;gap:3px"><select id="eForm-season-type" class="admin-select" onchange="syncSeasonVal()" style="flex:1;padding:6px 4px;border:1px solid rgba(255,255,255,.06);border-radius:5px;background:rgba(255,255,255,.03);color:var(--text);font-size:12px;outline:none;cursor:pointer"><option value="">—</option><option value="AW">Autumn / Winter</option><option value="SS">Spring / Summer</option></select><input id="eForm-season-year" placeholder="2024" autocomplete="off" oninput="syncSeasonVal()" style="width:56px;padding:6px 4px;border:1px solid rgba(255,255,255,.06);border-radius:5px;background:rgba(255,255,255,.03);color:var(--text);font-size:12px;outline:none"></div><input type="hidden" id="eForm-season"></div>
+                <div><label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:1px;letter-spacing:1px;text-transform:uppercase">Оценка</label><select id="eForm-condition" class="admin-select" style="width:100%;padding:6px 8px;border:1px solid rgba(255,255,255,.06);border-radius:5px;background:rgba(255,255,255,.03);color:var(--text);font-size:11px;outline:none;cursor:pointer">
+                    <option value="">—</option><option>10/10</option><option>9.5/10</option><option>9/10</option><option>8.5/10</option><option>8/10</option><option>7.5/10</option><option>7/10</option><option>6.5/10</option><option>6/10</option>
+                </select></div>
+                <div class="full" style="grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:6px;align-items:end"><div><label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:1px;letter-spacing:1px;text-transform:uppercase">Косяки</label><input id="eForm-defects" style="width:100%;padding:6px 8px;border:1px solid rgba(255,255,255,.06);border-radius:5px;background:rgba(255,255,255,.03);color:var(--text);font-size:11px;outline:none"></div>
+                <div><label style="font-size:12px;color:transparent;display:block;margin-bottom:1px">.</label><input type="file" id="uploadDefects" accept="image/*" multiple style="display:none" onchange="uploadPhoto('defects')"><button type="button" onclick="document.getElementById('uploadDefects').click()" style="padding:6px 8px;background:rgba(200,60,60,.15);color:#f87171;border:1px solid rgba(200,60,60,.25);border-radius:5px;cursor:pointer;font-size:8px;white-space:nowrap;height:32px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-2px;margin-right:6px"><path d="M5.4 4.4H18.6L21.0 6.8V17.2L18.6 19.6H5.4L3.0 17.2V6.8ZM3 15.6 9 9.6l4.4 4.4 3-3 4.6 4.6M7.1 7.4H8.1L8.8 8.1V9.1L8.1 9.8H7.1L6.4 9.1V8.1Z"/></svg>косяк</button></div></div>
+                <div class="full" style="grid-column:1/-1"><div id="imgDefectStrip" style="display:flex;gap:4px;flex-wrap:wrap;min-height:4px"></div></div>
+                <textarea id="eForm-defect-images" style="display:none"></textarea>
+                <div class="full desc-row" style="grid-column:1/-1"><label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:1px;letter-spacing:1px;text-transform:uppercase">Описание</label><textarea id="eForm-description" rows="2" style="width:100%;padding:6px 8px;border:1px solid rgba(255,255,255,.06);border-radius:5px;background:rgba(255,255,255,.03);color:var(--text);font-size:11px;outline:none;resize:vertical"></textarea>
+                <button type="button" class="desc-view-btn" onclick="openDescView()" style="display:none;width:100%;padding:8px 12px;background:rgba(255,255,255,.04);color:var(--text-dim);border:1px solid rgba(255,255,255,.08);border-radius:5px;cursor:pointer;font-size:12px;text-align:left"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" style="vertical-align:-2px;margin-right:6px"><path d="M5.4 3.4h8.4l5 5v12.2H5.4ZM13.8 3.4v5h5M8.6 13h7M8.6 16.6h4.6"/></svg>Описание…</button></div>
+                <div class="full" style="grid-column:1/-1"><label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:1px;letter-spacing:1px;text-transform:uppercase">Изображения</label><textarea id="eForm-images" rows="2" style="width:100%;padding:6px 8px;border:1px solid rgba(255,255,255,.06);border-radius:5px;background:rgba(255,255,255,.03);color:var(--text);font-size:11px;outline:none;resize:vertical"></textarea>
+                    <input type="file" id="uploadCover" accept="image/*" style="display:none" onchange="uploadPhoto('cover')">
+                    <input type="file" id="uploadMore" accept="image/*" multiple style="display:none" onchange="uploadPhoto('more')">
+                    <div style="display:flex;gap:5px;margin-top:5px">
+                        <button type="button" onclick="document.getElementById('uploadCover').click()" style="padding:5px 8px;background:rgba(255,255,255,.04);color:var(--text-dim);border:1px solid rgba(255,255,255,.08);border-radius:5px;cursor:pointer;font-size:8px;letter-spacing:1px;text-transform:uppercase">Обложка</button>
+                        <button type="button" onclick="document.getElementById('uploadMore').click()" style="padding:5px 8px;background:rgba(255,255,255,.04);color:var(--text-dim);border:1px solid rgba(255,255,255,.08);border-radius:5px;cursor:pointer;font-size:8px;letter-spacing:1px;text-transform:uppercase">+фото</button>
+                        <span id="uploadStatus" style="font-size:8px;color:var(--gold);line-height:26px;display:none"></span>
+                    </div>
+                    <div id="imgPreviewStrip" style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;min-height:32px"></div>
+                </div>
+                <div class="full" style="grid-column:1/-1"><label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:1px;letter-spacing:1px;text-transform:uppercase">Видео Instagram</label><textarea id="eForm-video_url" rows="1" placeholder="ссылка на пост или рилс, можно несколько через пробел" style="width:100%;padding:6px 8px;border:1px solid rgba(255,255,255,.06);border-radius:5px;background:rgba(255,255,255,.03);color:var(--text);font-size:11px;outline:none;resize:vertical"></textarea><div id="videoState" style="font-size:10px;color:var(--text-muted);margin-top:3px"></div></div>
+                <div><label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:1px;letter-spacing:1px;text-transform:uppercase">Avito URL</label><input id="eForm-avito_url" style="width:100%;padding:6px 8px;border:1px solid rgba(255,255,255,.06);border-radius:5px;background:rgba(255,255,255,.03);color:var(--text);font-size:11px;outline:none"></div>
+                <div><label style="font-size:12px;color:var(--gold);display:block;margin-bottom:1px;letter-spacing:1px;text-transform:uppercase">Продажа</label><input id="eForm-sold_price" type="number" placeholder="Цена продажи" style="width:100%;padding:6px 8px;border:1px solid rgba(207,199,180,.15);border-radius:5px;background:rgba(255,255,255,.03);color:var(--gold);font-size:11px;outline:none"></div>
+                <div class="full" id="measureFields" style="grid-column:1/-1">
+                    <label style="font-size:12px;color:var(--gold);display:block;margin-bottom:3px;letter-spacing:1px;text-transform:uppercase">Замеры (см)</label>
+                    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">
+                        <div><label id="mLabel-A" style="font-size:10px;color:var(--text-muted);display:block;margin-bottom:1px">A · Плечи</label><input id="eForm-measure_a" placeholder="—" style="width:100%;padding:6px 8px;border:1px solid rgba(207,199,180,.18);border-radius:5px;background:rgba(255,255,255,.03);color:var(--text);font-size:11px;outline:none"></div>
+                        <div><label id="mLabel-B" style="font-size:10px;color:var(--text-muted);display:block;margin-bottom:1px">B · Грудь</label><input id="eForm-measure_b" placeholder="—" style="width:100%;padding:6px 8px;border:1px solid rgba(207,199,180,.18);border-radius:5px;background:rgba(255,255,255,.03);color:var(--text);font-size:11px;outline:none"></div>
+                        <div><label id="mLabel-C" style="font-size:10px;color:var(--text-muted);display:block;margin-bottom:1px">C · Длина</label><input id="eForm-measure_c" placeholder="—" style="width:100%;padding:6px 8px;border:1px solid rgba(207,199,180,.18);border-radius:5px;background:rgba(255,255,255,.03);color:var(--text);font-size:11px;outline:none"></div>
+                        <div><label id="mLabel-D" style="font-size:10px;color:var(--text-muted);display:block;margin-bottom:1px">D · Рукав</label><input id="eForm-measure_d" placeholder="—" style="width:100%;padding:6px 8px;border:1px solid rgba(207,199,180,.18);border-radius:5px;background:rgba(255,255,255,.03);color:var(--text);font-size:11px;outline:none"></div>
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:10px">
+                <button onclick="submitProductForm()" style="padding:7px 18px;background:var(--accent);color:#fff;border:none;border-radius:5px;cursor:pointer;font-weight:600;font-size:12px;letter-spacing:1px;text-transform:uppercase">Сохранить</button>
+                <button onclick="closeEditModal()" style="padding:7px 14px;background:transparent;color:var(--text-dim);border:1px solid rgba(255,255,255,0.08);border-radius:5px;cursor:pointer;font-size:12px;letter-spacing:1px;text-transform:uppercase">Отмена</button>
+            </div>
+            <div id="editFormStatus" class="status-msg" style="margin-top:6px;display:none"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== ADMIN PANEL (full-screen: sidebar + bottom tabs) ===== -->
+<div class="admin-panel" id="adminPanel">
+    <aside class="admin-sidebar">
+        <div class="admin-brand"><span>Админ-панель</span><button class="admin-close" onclick="closeAdminPanel()" title="Закрыть" aria-label="Закрыть"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M5 7.1 7.1 5 19 16.9 16.9 19ZM16.9 5 19 7.1 7.1 19 5 16.9Z"/></svg></button></div>
+        <nav class="admin-nav">
+            <button class="admin-nav-item active" data-view="dashboard" onclick="adminSwitch('dashboard')">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Дашборд</span>
+            </button>
+            <button class="admin-nav-item" data-view="stats" style="display:none" onclick="adminSwitch('stats')">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                <span>Статистика</span>
+            </button>
+            <button class="admin-nav-item" data-view="cards" onclick="adminSwitch('cards')">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                <span>Карточки</span>
+            </button>
+            <button class="admin-nav-item" data-view="tools" onclick="adminSwitch('tools')">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Клиенты</span>
+            </button>
+        </nav>
+        <button class="admin-logout" onclick="adminLogout()">Выйти</button>
+    </aside>
+    <main class="admin-content">
+        <section class="admin-view active" id="view-dashboard">
+            <button class="adm-back" data-adm-back onclick="adminBack()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"><path d="M19 12H6M11 6l-6 6 6 6"/></svg><span>Назад</span><span class="adm-back-step"></span></button>
+            <div class="admin-view-head"><h2>Дашборд</h2><button class="admin-view-logout" onclick="adminLogout()" aria-label="Выйти из админки" title="Выйти из админки"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg></button><button class="admin-view-close" onclick="closeAdminPanel()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M5 7.1 7.1 5 19 16.9 16.9 19ZM16.9 5 19 7.1 7.1 19 5 16.9Z"/></svg></button></div>
+            <div id="dashContent">Загрузка...</div>
+        </section>
+        <section class="admin-view" id="view-stats">
+            <button class="adm-back" data-adm-back onclick="adminBack()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"><path d="M19 12H6M11 6l-6 6 6 6"/></svg><span>Назад</span><span class="adm-back-step"></span></button>
+            <div class="admin-view-head"><h2>Статистика</h2><button class="admin-view-logout" onclick="adminLogout()" aria-label="Выйти из админки" title="Выйти из админки"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg></button><button class="admin-view-close" onclick="closeAdminPanel()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M5 7.1 7.1 5 19 16.9 16.9 19ZM16.9 5 19 7.1 7.1 19 5 16.9Z"/></svg></button></div>
+            <div id="statsContent">Загрузка...</div>
+        </section>
+        <section class="admin-view" id="view-cards">
+            <button class="adm-back" data-adm-back onclick="adminBack()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"><path d="M19 12H6M11 6l-6 6 6 6"/></svg><span>Назад</span><span class="adm-back-step"></span></button>
+            <div class="admin-view-head"><h2>Карточки</h2><button class="admin-view-logout" onclick="adminLogout()" aria-label="Выйти из админки" title="Выйти из админки"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg></button><button class="admin-view-close" onclick="closeAdminPanel()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M5 7.1 7.1 5 19 16.9 16.9 19ZM16.9 5 19 7.1 7.1 19 5 16.9Z"/></svg></button></div>
+            <div class="adm-grid adm-grid-2" style="margin-bottom:16px">
+                <button class="adm-action" onclick="openAddModal()">Добавить товар</button>
+                <button class="adm-action" onclick="showDropForm()">Дроп</button>
+            </div>
+            <div class="adm-section">
+                <div class="adm-section-title">Без себестоимости <span class="admin-badge" id="noCostBadge"></span></div>
+                <div id="costList">Загрузка...</div>
+                <button onclick="saveCostAll()" class="adm-btn-primary" style="margin-top:10px;width:100%">Сохранить всё</button>
+                <span id="costStatus" style="display:block;text-align:center;margin-top:6px;font-size:10px;color:var(--gold)"></span>
+            </div>
+            <div class="adm-section">
+                <div class="adm-section-title">Без замеров <span class="admin-badge" id="noMeasuresBadge"></span></div>
+                <div id="measurelessList">Загрузка...</div>
+            </div>
+        </section>
+        <section class="admin-view" id="view-tools">
+            <button class="adm-back" data-adm-back onclick="adminBack()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"><path d="M19 12H6M11 6l-6 6 6 6"/></svg><span>Назад</span><span class="adm-back-step"></span></button>
+            <div class="admin-view-head"><h2>Клиенты</h2><button class="admin-view-logout" onclick="adminLogout()" aria-label="Выйти из админки" title="Выйти из админки"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg></button><button class="admin-view-close" onclick="closeAdminPanel()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M5 7.1 7.1 5 19 16.9 16.9 19ZM16.9 5 19 7.1 7.1 19 5 16.9Z"/></svg></button>
+
+</div>
+            <div class="admin-seg" id="clientsSeg">
+                <button class="admin-seg-b active" data-clients-seg="leads" onclick="clientsTab('leads')">Заявки</button>
+                <button class="admin-seg-b" data-clients-seg="chats" onclick="clientsTab('chats')">Переписка</button>
+            </div>
+            <div class="admin-clients-seg" id="clientsSegLeads">
+                <div id="dashLeadsMount" class="dash-leads-mount"><div class="dch-ai-load">Загружаю заявки…</div></div>
+            </div>
+            <div class="admin-clients" id="clientsSegChats" style="display:none">
+                <div id="clientsList" class="admin-clients-list">Загрузка...</div>
+                <div id="clientsChat" class="admin-clients-chat">Выберите чат из списка</div>
+            </div>
+        </section>
+    </main>
+    <nav class="admin-tabs">
+        <button class="admin-tab active" data-view="dashboard" onclick="adminSwitch('dashboard')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>Дашборд</span></button>
+        <button class="admin-tab" data-view="stats" style="display:none" onclick="adminSwitch('stats')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg><span>Статистика</span></button>
+        <button class="admin-tab" data-view="cards" onclick="adminSwitch('cards')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Карточки</span></button>
+        <button class="admin-tab" data-view="tools" onclick="adminSwitch('tools')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Клиенты</span></button>
+    </nav>
+</div>
+
+{% endif %}
+{% if not is_admin %}<div id="adminPanel" hidden aria-hidden="true"></div>{% endif %}
+
+<!-- ===== ADMIN JS ===== -->
+
+
+
+
+
+
+
+
+<script>
+/* Основная страница внутри телеграма: SDK не подключён, а без него кнопка полного экрана
+   не выйдет из режима телеграма. Подгружаем его, если мы пришли из мини-аппы. */
+(function(){
+  /* Отступ под нативные кнопки телеграма. Считаем прямо здесь: SDK мини-аппы подгружается
+     позже app.js, и его переменные не всегда успевают появиться. */
+  function applySafe(){
+    /* отступы и fullscreen считает модуль в app.js, здесь только синхронизируем класс */
+    try{ var tt=window.Telegram&&window.Telegram.WebApp; if(tt) document.documentElement.classList.toggle('tb-fs-on', !!tt.isFullscreen); }catch(e){}
+  }
+  window.tbApplySafe = applySafe;
+  /* Внутри телеграма основная страница сайта выглядит «другой версией» мини-аппы.
+     Если мы не в полном экране и это обычная ширина — возвращаем владельца в мини-аппу. */
+  function maybeBackToWebapp(){
+    try{
+      if (!(window.TelegramWebviewProxy || window.TelegramWebviewProxyProto)) return;   // не телеграм
+      var t = window.Telegram && window.Telegram.WebApp;
+      if (!t || t.isFullscreen) return;
+      var path = location.pathname.replace(/\/$/, '');
+      if (path !== '/stone') return;
+      if (window.innerWidth < 901) return;
+      window.location.replace('/stone/webapp');
+    } catch(e) {}
+  }
+  window.tbMaybeBack = maybeBackToWebapp;
+  /* Следим за каталогом: как только он на экране — прячем «К каталогу». */
+  function watchCatalog(){
+    try{
+      if (watchCatalog._d || !('IntersectionObserver' in window)) return;
+      var cat = document.getElementById('catalog'); if (!cat) return;
+      watchCatalog._d = 1;
+      var ob = new IntersectionObserver(function(es){
+        es.forEach(function(e){ document.documentElement.classList.toggle('tb-cat-seen', e.isIntersecting); });
+      }, { rootMargin: '0px 0px -25% 0px' });
+      ob.observe(cat);
+    } catch(e) {}
+  }
+  window.tbWatchCatalog = watchCatalog;
+  var _inTelegram = !!(window.TelegramWebviewProxy || window.TelegramWebviewProxyProto || (window.Telegram && window.Telegram.WebApp) || /Telegram/i.test(navigator.userAgent || ''));
+  try { if (_inTelegram) localStorage.setItem('toro_in_tg', '1'); else localStorage.removeItem('toro_in_tg'); } catch(e) {}
+  function boot(){
+    applySafe();
+    if (window.Telegram && window.Telegram.WebApp) { applySafe(); setTimeout(applySafe, 500); return; }
+    var inTg = false; try { inTg = localStorage.getItem('toro_in_tg') === '1'; } catch(e) {}
+    if (!inTg || document.getElementById('tgSdk')) return;
+    var l = document.createElement('script'); l.id = 'tgSdk'; l.src = '/static/telegram-web-app.js';
+    l.onload = function(){
+      /* отступ под нативные кнопки телеграма: SDK появился позже app.js */
+      if (window.tbApplySafe) { window.tbApplySafe(); setTimeout(window.tbApplySafe, 400); setTimeout(window.tbApplySafe, 1200); }
+    };
+    l.onerror = function(){};
+    document.head.appendChild(l);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  setTimeout(boot, 1200);
+  setTimeout(function(){ if (window.tbApplySafe) window.tbApplySafe(); }, 2500);
+  setTimeout(function(){ if (window.tbMaybeBack) window.tbMaybeBack(); }, 900);
+  setTimeout(function(){ if (window.tbWatchCatalog) window.tbWatchCatalog(); }, 1500);
+})();
+</script>
+<script>
+window.STORE = {
+    isAdmin: {{ 'true' if is_admin else 'false' }},
+    isWebapp: {{ 'true' if is_webapp else 'false' }},
+    autoOpenAvito: {{ (auto_open_avito|default(''))|tojson }}
+};
+</script>
+<script src="/static/js/instantpage.min.js?v=1"></script>
+<script src="/static/js/lenis.min.js?v=1"></script>
+<script src="/static/js/app.js?v=20261218mnav3"></script>
+<script>
+/* 14.11.2026: мобильная шапка админки. app.js в проде минифицирован, поэтому
+   «Назад» на телефоне переносим в липкую шапку вкладки из шаблона, не пересобирая бандл.
+   На десктопе кнопка возвращается на место — вёрстка ПК не меняется. */
+(function(){
+  var raf = 0;
+  function layout(){
+    var mobile = window.innerWidth <= 768;
+    document.querySelectorAll('.admin-view').forEach(function(v){
+      var head = v.querySelector('.admin-view-head');
+      var back = v.querySelector('[data-adm-back]');
+      if (!head || !back) return;
+      if (mobile) { if (back.parentElement !== head) head.insertBefore(back, head.firstChild); }
+      else if (back.parentElement === head) { v.insertBefore(back, head); }
+    });
+  }
+  function schedule(){ if (raf) return; raf = requestAnimationFrame(function(){ raf = 0; layout(); }); }
+  /* Подвкладки дашборда — «папки» как в Telegram: лента листается вбок. Края подсказывают,
+     что есть продолжение: data-more-l/r включают мягкое затухание только с той стороны,
+     где действительно остался контент (на конце ленты затухания нет). */
+  function tuneDashTabs(){
+    var t = document.querySelector('.admin-content .dash-tabs');
+    if (!t) return;
+    if (!t.dataset.bound) {
+      t.dataset.bound = '1';
+      t.addEventListener('scroll', tuneDashTabs, { passive: true });
+      /* после перерисовки лента начинается с нуля — активную вкладку показываем по центру,
+         иначе выбранный «Помощник» уезжает за правый край и кажется, что не нажался */
+      var act = t.querySelector('.dash-tab.on');
+      if (act) {
+        var max0 = t.scrollWidth - t.clientWidth;
+        var want = act.offsetLeft - (t.clientWidth - act.offsetWidth) / 2;
+        t.scrollLeft = Math.max(0, Math.min(want, max0));
+      }
+    }
+    var max = t.scrollWidth - t.clientWidth;
+    t.setAttribute('data-more-l', t.scrollLeft > 4 ? '1' : '0');
+    t.setAttribute('data-more-r', (max - t.scrollLeft) > 4 ? '1' : '0');
+  }
+  window.admMobileChrome = layout;
+  var panel = document.getElementById('adminPanel');
+  if (panel && 'MutationObserver' in window) {
+    new MutationObserver(function(){ if (panel.classList.contains('open')) schedule(); })
+      .observe(panel, {attributes:true, attributeFilter:['class']});
+    var content = panel.querySelector('.admin-content');
+    if (content) new MutationObserver(schedule).observe(content, {subtree:true, attributes:true, attributeFilter:['class']});
+    if (content && 'MutationObserver' in window) {
+      new MutationObserver(function(){ schedule(); tuneDashTabs(); tuneScrollState(); })
+        .observe(content, {childList:true, subtree:true});
+    }
+  }
+  /* «Стеклянная» шапка: линия и тень снизу появляются только когда контент реально
+     прокручен под полосой — иначе на пустом месте висела бы тень. */
+  function tuneScrollState(){
+    var p = document.getElementById('adminPanel');
+    var c = p && p.querySelector('.admin-content');
+    if (!p || !c) return;
+    p.classList.toggle('is-scrolled', c.scrollTop > 4);
+    /* высота «хрома» (шапка + лента папок) — по ней рисуется мягкий край под полосой */
+    var bottom = 0;
+    [p.querySelector('.admin-view.active .admin-view-head'), p.querySelector('.dash-tabs')].forEach(function(el){
+      if (!el) return;
+      if (getComputedStyle(el).display === 'none') return;
+      var r = el.getBoundingClientRect();
+      if (r.height > 0) bottom = Math.max(bottom, r.bottom);
+    });
+    if (bottom > 0) p.style.setProperty('--adm-chrome-h', Math.round(bottom) + 'px');
+    if (!c.dataset.scrollBound) {
+      c.dataset.scrollBound = '1';
+      c.addEventListener('scroll', tuneScrollState, { passive: true });
+    }
+  }
+  /* Плашка куки перекрывает кнопку админки внизу — пока она видима, поднимаем кнопку.
+     Проверяем фактический display (плашка показывается скриптом, не inline-стилем). */
+  function tuneCookieLift(){
+    var c = document.getElementById('cookieBanner');
+    var shown = false;
+    try { shown = !!c && getComputedStyle(c).display !== 'none'; } catch(e) {}
+    document.body.classList.toggle('cookie-visible', shown);
+  }
+  if (document.readyState !== 'complete') window.addEventListener('load', tuneCookieLift);
+  tuneCookieLift();
+  (function(){
+    var c = document.getElementById('cookieBanner');
+    if (c && 'MutationObserver' in window) new MutationObserver(tuneCookieLift).observe(c, {attributes:true, attributeFilter:['style','class']});
+    setTimeout(tuneCookieLift, 800); setTimeout(tuneCookieLift, 2500);
+  })();
+  window.addEventListener('resize', function(){ schedule(); tuneDashTabs(); tuneScrollState(); tuneCookieLift(); });
+  layout();
+  tuneDashTabs();
+  tuneScrollState();
+  window.tuneDashTabs = tuneDashTabs;
+  window.tuneScrollState = tuneScrollState;
+})();
+</script>
+<script>
+/* Внутри телеграма основная страница сайта — «другая версия» мини-аппы: половина правил
+   мини-аппы там не работает. Если сразу видно мост телеграма — возвращаем в мини-аппу.
+   В обычном браузере моста нет никогда, поэтому его не трогаем. */
+(function(){
+  function back(){
+    try{
+      if (!(window.TelegramWebviewProxy || window.TelegramWebviewProxyProto)) return;
+      var t = window.Telegram && window.Telegram.WebApp;
+      if (t && t.isFullscreen) return;
+      if (location.pathname.replace(/\/$/, '') !== '/stone') return;
+      if (window.innerWidth < 901) return;
+      location.replace('/stone/webapp');
+    } catch(e) {}
+  }
+  var mark = false; try { mark = localStorage.getItem('toro_in_tg') === '1'; } catch(e) {}
+  if (!mark) return;
+  if (window.Telegram && window.Telegram.WebApp) { back(); return; }
+  var l = document.createElement('script'); l.id = 'tgSdk'; l.src = '/static/telegram-web-app.js';
+  l.onload = function(){ setTimeout(back, 250); };
+  document.head.appendChild(l);
+})();
+</script>
+
+</div><!-- /обёртка страницы: была не закрыта — плашку куки уносило в её контекст наложения (z-index:1) и клик перехватывала сцена-бык -->
+
+<!-- COOKIE BANNER -->
+<div id="cookieBanner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(21,23,20,0.97);backdrop-filter:blur(12px);border-top:1px solid rgba(207,199,180,0.15);padding:12px 20px;z-index:9999;text-align:center;font-size:12px;color:var(--text-dim)">
+    <span>Cookie и localStorage нужны для корзины, чата и настроек. Продолжая пользоваться сайтом, вы соглашаетесь с <a href="/privacy" style="color:var(--gold)">политикой конфиденциальности</a>.</span>
+    <button onclick="document.getElementById('cookieBanner').style.setProperty('display','none','important');try{localStorage.setItem('cookies_ok','1')}catch(e){}" style="margin-left:12px;padding:6px 16px;background:var(--accent);color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px">Понятно</button>
+</div>
+<script>/* tb-fs-band отключён: отступы считает модуль fullscreen в app.js */ window.tbFsBand=function(){}; </script>
+<script>
+/* Плашка про cookies перекрывает правый нижний угол и съедает тапы по кнопке полного экрана.
+   Считаем её высоту в --ck-h: пока плашка видима, кнопка поднимается над ней; закрыли — вернулась. */
+(function(){
+  function upd(){
+    var h = 0, b = document.getElementById('cookieBanner');
+    if (b) {
+      var cs = getComputedStyle(b), r = b.getBoundingClientRect();
+      if (cs.display !== 'none' && cs.visibility !== 'hidden' && r.height > 0 && r.width > 0)
+        h = Math.round(r.height) + 8;
+    }
+    var d = document.documentElement;
+    d.classList.toggle('ck-on', h > 0);
+    d.style.setProperty('--ck-h', h + 'px');
+  }
+  window.tbCookieShift = upd;
+  var b = document.getElementById('cookieBanner');
+  if (b) { try { new MutationObserver(upd).observe(b, { attributes: true, attributeFilter: ['style','class'] }); } catch(e) {} }
+  upd(); setTimeout(upd, 500); setTimeout(upd, 1600); setTimeout(upd, 3000);
+  window.addEventListener('resize', function(){ setTimeout(upd, 60); });
+})();
+</script>
+<style id="navLabelsCss">
+/* Нижний док на телефоне: размеры и меню с подписями; сверху только компактная плашка бренда */
+@media (max-width:768px){
+  html body .cat-in{transform:none!important;animation:none!important}
+  html body .navbar{overflow:visible!important;clip-path:none!important;position:sticky!important;top:calc(8px + env(safe-area-inset-top,0px))!important;left:auto!important;right:auto!important;bottom:auto!important;width:fit-content!important;max-width:calc(100% - 16px)!important;height:34px!important;min-height:34px!important;max-height:34px!important;margin:calc(8px + env(safe-area-inset-top,0px)) auto 0!important;padding:0 12px!important;z-index:205!important;box-sizing:border-box!important;justify-content:center!important;background:transparent!important;border:0!important;box-shadow:none!important}
+  html body .navbar:before{display:none!important;content:none!important}
+  html body .navbar .nav-logo-cap,html body .navbar .tm-caret{display:none!important}
+  html body .navbar>span{flex:0 0 auto!important}
+  html body .navbar .nav-logo{pointer-events:none!important;gap:5px!important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.95)) drop-shadow(0 0 12px rgba(0,0,0,.9))!important}
+  html body .navbar .nav-logo-text{text-shadow:0 2px 8px rgba(0,0,0,.9)!important}
+  html body .navbar .nav-logo-img{width:24px!important;height:24px!important}
+  html body .navbar .nav-logo-text{font-size:14px!important;letter-spacing:.8px!important}
+  html body .navbar .nav-logo-img{width:26px!important;height:26px!important}
+  html body .navbar .nav-logo-text{font-size:15px!important;letter-spacing:1px!important}
+  html body .navbar .nav-logo-cap{font-size:8px!important;letter-spacing:1.2px!important;margin-top:1px!important}
+  html body .nav-links{position:fixed!important;left:50vw!important;right:auto!important;transform:translateX(-50%)!important;top:auto!important;bottom:calc(8px + var(--wa-bottom, env(safe-area-inset-bottom,0px)))!important;z-index:260!important;display:flex!important;height:44px!important;margin:0!important;padding:0 2px!important;background:transparent!important;border:0!important;box-shadow:none!important;box-sizing:border-box!important;align-items:center!important;gap:2px!important;justify-content:space-between!important;width:calc(100vw - 16px)!important;max-width:none!important}
+  html body .nav-links:before{content:"";position:absolute;inset:0;background:#141614;border:1px solid rgba(191,183,164,.18);box-shadow:0 6px 20px -18px #000000e6,inset 0 1px #ffffff06;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);z-index:-1;pointer-events:none}
+  html body .nav-links li:last-child .cart-badge{right:10px!important}
+  html body .nav-links li{flex:1 1 0!important;height:44px!important;display:flex!important;list-style:none!important}
+  html body .nav-links li a{flex:1 1 0!important;width:100%!important;min-width:0!important;height:44px!important;padding:0 4px!important;display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:4px!important;position:relative!important;border:0!important;background:transparent!important;clip-path:none!important;box-sizing:border-box!important}
+  html body #discountNavBtn{gap:4px!important}
+  html body .nav-links li a svg,html body #discountNavBtn svg{width:16px!important;height:16px!important;flex:0 0 16px!important;position:static!important;opacity:1!important;transform:none!important;margin:0!important}
+  html body .nav-links li a .navl-t{display:inline-block!important;opacity:1!important;transform:none!important;font-family:var(--font-mono)!important;font-size:9px!important;font-weight:500!important;line-height:1!important;letter-spacing:.2px!important;text-transform:uppercase!important;white-space:nowrap!important;color:inherit!important}
+  html body .nav-links .cart-badge,html body .nav-links .disc-nav-badge{position:absolute!important;top:2px!important;right:2px!important;bottom:auto!important;min-width:13px!important;height:13px!important;padding:0 3px!important;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,0 100%)!important;background:#b93a2d!important;color:#fff!important;font:700 8px/13px var(--font-mono)!important;text-align:center!important;box-sizing:border-box!important}
+  html body .size-filter{position:fixed!important;left:50vw!important;right:auto!important;transform:translateX(-50%)!important;top:auto!important;bottom:calc(56px + var(--wa-bottom, env(safe-area-inset-bottom,0px)))!important;z-index:259!important;margin:0!important;width:fit-content!important;max-width:calc(100vw - 16px)!important;height:44px!important;min-height:44px!important;max-height:44px!important;padding:3px 6px!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:4px!important;overflow-x:auto!important;overflow-y:hidden!important;background:transparent!important;border:0!important;box-shadow:none!important;box-sizing:border-box!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important}
+  html body .size-filter:before{content:"";position:absolute;inset:0;background:#141614;border:1px solid rgba(191,183,164,.18);box-shadow:0 6px 20px -18px #000000e6,inset 0 1px #ffffff06;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);z-index:-1;pointer-events:none}
+  html body .size-filter a{position:relative!important;z-index:1!important}
+  html body .size-filter::-webkit-scrollbar{display:none!important}
+  html body .size-filter a{flex:0 0 auto!important;width:auto!important;min-width:38px!important;height:36px!important;min-height:36px!important;padding:0 8px!important;font-size:10px!important;letter-spacing:.2px!important;white-space:nowrap!important;box-sizing:border-box!important}
+  html body .size-filter a:first-child{min-width:0!important}
+}
+@media (max-width:320px){
+  html body .nav-links li a{gap:3px!important;padding:0 1px!important}
+  html body #discountNavBtn{gap:3px!important}
+  html body .nav-links li a svg,html body #discountNavBtn svg{width:15px!important;height:15px!important;flex:0 0 15px!important}
+  html body .nav-links li a .navl-t{font-size:8px!important;letter-spacing:0!important}
+}
+
+@media (min-width:769px){
+  .nav-links li a{width:auto!important;min-width:0!important;height:44px!important;padding:0 10px!important;display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;position:relative!important}
+  #discountNavBtn{gap:6px!important}
+  .navbar .nav-links li a svg,#discountNavBtn svg{position:static!important;width:17px!important;height:17px!important;margin:0!important;opacity:1!important;transform:none!important;transition:none!important;flex:0 0 17px!important}
+  .nav-links li a .navl-t{display:inline-block!important;opacity:1!important;transform:none!important;font-family:var(--font-mono)!important;font-size:10px!important;font-weight:500!important;line-height:1!important;letter-spacing:1.2px!important;text-transform:uppercase!important;white-space:nowrap!important;color:inherit!important}
+  .nav-links li a:hover svg,.nav-links li a:focus-visible svg{opacity:1!important;transform:none!important}
+  .nav-links li a:hover .navl-t,.nav-links li a:focus-visible .navl-t{opacity:1!important;transform:none!important}
+  .navbar .cart-badge,.navbar .disc-nav-badge{position:absolute!important;top:1px!important;right:1px!important;bottom:auto!important;min-width:14px!important;height:14px!important;padding:0 3px!important;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,0 100%)!important;background:#b93a2d!important;color:#fff!important;font:700 9px/14px var(--font-mono)!important;text-align:center!important;box-sizing:border-box!important}
+}
+
+@media (min-width:769px){html body .navbar .nav-links li.nav-cat-item{display:none!important}}
+
+@media (max-width:768px){html body{padding-bottom:calc(108px + var(--wa-bottom, env(safe-area-inset-bottom,0px)))!important}}
+
+@media (max-width:768px){
+  html.tb-fs-on body .navbar{position:fixed!important;left:0!important;right:0!important;top:var(--fs-plate-top,12px)!important;bottom:auto!important;margin:0 auto!important;width:fit-content!important;min-width:0!important;max-width:calc(100vw - 200px)!important;transform:none!important;z-index:205!important}
+}
+@media (max-width:330px){
+  html.tb-fs-on body .navbar{max-width:calc(100vw - 208px)!important;padding:0 4px!important}
+  html.tb-fs-on body .navbar .nav-logo-text{display:none!important}
+}
+
+
+@keyframes cartBump{0%{transform:scale(1)}35%{transform:scale(1.2)}68%{transform:scale(.94)}100%{transform:scale(1)}}
+@keyframes badgeBump{0%{transform:scale(1)}42%{transform:scale(1.38)}100%{transform:scale(1)}}
+#cartNavBtn.cart-bump{animation:cartBump .52s cubic-bezier(.2,.8,.2,1);transform-origin:center}
+#cartNavBtn.cart-bump svg{filter:drop-shadow(0 0 8px rgba(110,231,183,.95))}
+.cart-badge-bump{animation:badgeBump .52s cubic-bezier(.2,.8,.2,1);transform-origin:center}
+@media (max-width:768px){.toast{bottom:calc(116px + var(--wa-bottom, env(safe-area-inset-bottom,0px)))!important}}
+
+/* три модалки на телефоне: одинаковая геометрия и вид, как карточка товара */
+@media (max-width:768px){
+  #modalOverlay .modal-glass,
+  .cart-sheet,
+  #tmPanel{
+    position:fixed!important;
+    left:8px!important;right:8px!important;top:auto!important;
+    bottom:0!important;
+    width:auto!important;max-width:none!important;
+    height:78dvh!important;max-height:78dvh!important;min-height:0!important;
+    margin:0!important;
+    background:#141614!important;
+    border:1px solid rgba(191,183,164,.18)!important;
+    box-shadow:0 30px 70px -30px rgba(0,0,0,.9)!important;
+    clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)!important;
+    border-radius:0!important;overflow:hidden!important;box-sizing:border-box!important;
+  }
+  #modalOverlay .modal-glass{display:flex!important;flex-direction:column!important}
+  #modalOverlay .modal-glass .modal-gallery-wrap{flex:0 0 auto!important}
+  #modalOverlay .modal-glass .modal-info{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+  #modalOverlay .modal-glass .modal-info > .modal-actions{margin-top:auto!important;flex:0 0 auto!important}
+  #tmPanel{display:flex!important;flex-direction:column!important}
+  #tmPanel .tm-track{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}
+  #tmPanel .tm-view{overflow-y:visible!important}
+  #tmPanel .tm-foot{flex:0 0 auto!important}
+  .cart-sheet{position:fixed!important}
+  .modal-swipe-hint{top:6px!important}
+  .defect-swipe-hint{top:6px!important}
+  .modal-swipe-hint,.modal-swipe-hint-right,.defect-swipe-hint,.defect-swipe-hint-right{box-sizing:border-box!important;width:32px!important;height:24px!important;min-width:32px!important;max-width:32px!important;min-height:24px!important;max-height:24px!important;padding:0!important;justify-content:center!important;align-items:center!important;overflow:hidden!important;line-height:0!important}
+  .modal-swipe-hint svg,.modal-swipe-hint-right svg,.defect-swipe-hint svg,.defect-swipe-hint-right svg{width:16px!important;height:16px!important;min-width:16px!important;max-width:16px!important;flex:0 0 16px!important;display:block!important}
+  .modal-swipe-hint-right svg,.defect-swipe-hint-right svg{transform:rotate(-90deg)!important;transform-origin:50% 50%!important}
+  /* быстрый фильтр и переключение меню на телефоне: без тяжёлых blur/каскадов */
+  .card.hidden-card{filter:none!important;-webkit-filter:none!important;transition:none!important;transform:none!important;will-change:auto!important}
+  .tm-track{will-change:transform;transform:translate3d(0,0,0)!important}
+  .tm-panel.tm-lvl2 .tm-track{transform:translate3d(-50%,0,0)!important}
+  .tm-anim .tm-brand,.tm-anim .tm-cat{animation:none!important}
+}
+@media (max-width:768px),(pointer:coarse){
+  .cart-close{display:none!important}
+}
+
+
+@media (max-width:768px){
+  /* 18.12.2026: overflow:hidden на html высотой ~44 800 px давал просадку до ~27 fps при открытии меню.
+     clip не создаёт скролл-контейнер и не пересчитывает всю страницу; cart-lock остаётся hidden. */
+  html.cart-lock{overflow:hidden;overscroll-behavior:none}
+  html.tm-open{overflow:clip;overscroll-behavior:none}
+  html.tm-open body,html.cart-lock body{overscroll-behavior:none}
+  /* меню: без анимации градиента лого и без тяжёлых эффектов — только opacity/transform панели */
+  html.tm-open .nav-logo .nav-logo-text{animation:none!important;transition:none!important;filter:none!important;background-position:0 50%!important}
+  html.tm-open .nav-logo .tm-caret{transition:none!important}
+  .tm-panel,.tm-panel.tm-on,.tm-scrim,.tm-scrim.tm-on{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  #tmPanel{transition:opacity .16s ease,transform .18s cubic-bezier(.2,.8,.2,1)!important;will-change:opacity,transform}
+}
+
+@media (max-width:768px){
+  /* плавное открытие/закрытие и затухание фона: только transform/opacity */
+  .cart-overlay{opacity:0!important;visibility:hidden;background:transparent!important;transition:none!important;pointer-events:none;padding:0!important;contain:strict}
+  .cart-overlay.show{opacity:1!important;visibility:visible;pointer-events:auto}
+  .cart-overlay:before{content:"";position:absolute;inset:0;background:rgba(3,5,4,.68);opacity:var(--cart-dim,0);transition:none!important;pointer-events:none;will-change:opacity;z-index:0}
+  .cart-sheet{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:0!important;width:auto!important;height:78dvh!important;max-height:78dvh!important;z-index:1;opacity:0;transform:translate3d(0,30px,0);transform-origin:50% 100%;transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .28s ease;will-change:transform,opacity;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .cart-overlay.show .cart-sheet{opacity:1;transform:translate3d(0,0,0)}
+  .cart-sheet.closing,#tmPanel.closing{animation:none!important}
+  .tm-scrim{top:0!important;z-index:290!important;background:rgba(3,5,4,.68)!important;opacity:var(--tm-dim,0)!important;transition:none!important;will-change:opacity;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;contain:strict}
+  .tm-scrim.tm-on{opacity:var(--tm-dim,0)!important}
+  #tmPanel{opacity:0;transform:translate3d(0,30px,0);transform-origin:50% 100%!important;transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .28s ease;will-change:transform,opacity;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#141614!important}
+  #tmPanel.tm-on{opacity:1;transform:translate3d(0,0,0);pointer-events:auto}
+  #modalOverlay .modal-glass.animate{animation:toroMobIn .28s cubic-bezier(.22,1,.36,1) backwards!important}
+  #modalOverlay .modal-glass.closing{animation:toroMobOut .26s cubic-bezier(.32,0,.67,0) forwards!important;will-change:transform,opacity}
+  @keyframes toroMobIn{from{opacity:.55;transform:translate3d(0,26px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+  @keyframes toroMobOut{from{opacity:var(--close-o,1);transform:translate3d(0,var(--close-y,0px),0)}to{opacity:0;transform:translate3d(0,var(--close-y-to,34px),0)}}
+}
+</style>
+<style id="mnavAnimCss">
+/* Нижний блок (меню + ряд размеров) при скролле/модалке уезжает вниз и возвращается.
+   Вид меню и размеров не меняется — только transform; сдвиг 104px = 8 внизу + 44 + 4 + 44 + 4 запас.
+   translate3d в обоих состояниях + без will-change: ровный GPU-слой в Safari/WebKit. */
+@media (max-width:768px){
+  html body .nav-links,
+  html body .size-filter{
+    transition: transform 220ms cubic-bezier(.22,1,.36,1) !important;
+  }
+  html body .nav-links,
+  html body .size-filter{
+    transform: translate3d(-50%, 0, 0) !important;
+  }
+  html.mnav-hidden body .nav-links,
+  html.mnav-hidden body .size-filter{
+    pointer-events: none !important;
+    transition-duration: 170ms !important;
+    transition-timing-function: cubic-bezier(.4,0,.2,1) !important;
+  }
+  html.mnav-hidden body .nav-links{
+    transform: translate3d(-50%, calc(104px + env(safe-area-inset-bottom, 0px)), 0) !important;
+  }
+  html.mnav-hidden body .size-filter{
+    transform: translate3d(-50%, calc(104px + env(safe-area-inset-bottom, 0px)), 0) !important;
+  }
+}
+</style>
+<style id="fsFixCss">
+#fsToggle,#fsTogglePc,#fsMini,#fsHint,.fs-hint{display:none!important}
+html.tb-fs-on body.webapp .tb-embed,html.tb-fs-on body.webapp .tb-to-catalog{display:none!important}
+</style>
+<style id="mobilePerfCss">
+/* Мобильный рендер: sizes=75vw у card-img даёт баланс качества и веса:
+   телефон DPR 2 берёт 600px-миниатюру, DPR 3 (iPhone) — 800px; 480px остаётся
+   только для DPR 1 / узких экранов. Раньше sizes=120px заставлял даже iPhone
+   брать 480px и обложки мылились. */
+@media (max-width:900px){
+  .cat-sand{background-image:image-set(url('/static/img/sand-900.avif?v=1') type('image/avif') 1x,
+    url('/static/img/sand.jpg?v=7') 1x)}
+  /* У карточки переменная высота: placeholder 620px дёргал ленту при первом показе.
+     Пропускаем offscreen-рендер только у фото: его высота уже задана aspect-ratio:4/5. */
+  .grid>.card{content-visibility:visible!important;contain-intrinsic-size:none!important}
+  .grid>.card>.card-img-wrap{content-visibility:auto;contain-intrinsic-size:none}
+}
+</style>
+</body>
+</html>
+
+
+

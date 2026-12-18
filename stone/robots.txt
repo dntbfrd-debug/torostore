@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /stone/admin/
+Disallow: /stone/webapp
+Disallow: /stone/api/
+Clean-param: v
+Sitemap: https://torostore.ru/sitemap.xml
